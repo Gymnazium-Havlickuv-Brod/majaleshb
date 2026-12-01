@@ -34,7 +34,7 @@ Statický web studentské akce, bez přihlašování a formulářů, veřejné r
 Hlavně tohle projdi znovu a pořádně:
 
 - celá historie gitu včetně smazaných souborů (`git log --all --diff-filter=D --name-only`) a **binární soubory v historii** – fotky s GPS nebo originály, které už v repu nejsou, ale v historii zůstaly (`git show <commit>:<cesta>` do `render/gandalf/` a kontrola EXIF);
-- hlavičky a soubory na všech třech adresách (majaleshb.cz, www.majaleshb.cz, majaleshb-web.vercel.app);
+- hlavičky a soubory na všech třech adresách (majaleshb.cz, www.majaleshb.cz, majales.pages.dev);
 - DOM XSS přes `location`, `URLSearchParams` a `postMessage`;
 - nastavení GitHubu (ochrana `main`, kdo má zápis, skenování tajností).
 
@@ -43,8 +43,8 @@ Hlavně tohle projdi znovu a pořádně:
 U každého potvrzeného nálezu:
 
 - **co a kde** (soubor a řádek, nebo které nastavení v které službě),
-- **jak** – konkrétní kód nebo nastavení (třeba celý obsah `public/_headers` pro Cloudflare a `vercel.json` pro Vercel),
-- **kdo to udělá:** stačí změna v repu (udělá ji hlavní agent), nebo je potřeba přístup do Cloudflaru a DNS (správce domény), GitHubu (správci repa), Vercelu nebo Webglobe (správce pošty) – v repu i ve zprávě jen role, žádná jména,
+- **jak** – konkrétní kód nebo nastavení (třeba celý obsah `public/_headers` pro Cloudflare Pages),
+- **kdo to udělá:** stačí změna v repu (udělá ji hlavní agent), nebo je potřeba přístup do Cloudflaru a DNS (správce domény), GitHubu (správci repa) nebo Webglobe (správce pošty) – v repu i ve zprávě jen role, žádná jména,
 - **odhad práce** (minuty, hodina, víc).
 
 Pozor na opravy, které by rozbily web. Content-Security-Policy musí povolit všechno, co web používá: inline skripty a styly z Astra, obrázky z `/_astro/`, video z `/hero/`, `mailto:`, odkazy na Gmail a Outlook, případné fonty. Navrhni takovou, která projde, a doporuč ji nejdřív jako `Content-Security-Policy-Report-Only`. U tajností, které unikly do historie gitu, nestačí přepsat historii: tajnost je potřeba hlavně **zneplatnit** a vygenerovat novou.

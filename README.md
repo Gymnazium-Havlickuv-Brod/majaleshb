@@ -33,7 +33,7 @@ npm run preview
 
 1. Logo ulož do `src/assets/partneri/`. Nejlépe SVG, jinak PNG s průhledným pozadím a šířkou aspoň 600 px.
 2. Do `PARTNERI` v `src/data/partneri.ts` přidej řádek, např. `{ nazev: 'Firma s.r.o.', logo: 'firma.svg', url: 'https://www.firma.cz', uroven: 'hlavni' }`. Úroveň je `hlavni` (hlavní partner, 25 000 Kč), nebo `partner` (do `partner` patří i partner za 10 000, podporovatel a dar).
-3. Commit a push na `main`. Vercel web nasadí sám.
+3. Commit a push na `main`. Cloudflare Pages web nasadí sám na majaleshb.cz.
 
 Loga se ukazují na hlavní stránce (sekce Partneři, `/#partneri`) i na `/partneri/`. Volná místa se doplní rámečky „Vaše logo“ (počty jsou v `MISTA`). Logo dávej na web až po potvrzení a se souhlasem partnera.
 
@@ -67,7 +67,7 @@ O bezpečnostních agentech se píše vždy celým jménem, Gandalf Šedý a Gan
 
 - Repo je veřejné (`Gymnazium-Havlickuv-Brod/majaleshb`), takže všechno v něm i v celé historii gitu vidí kdokoli: žádné fotky bez souhlasu, interní poznámky, hesla ani jména lidí, kteří mají přístupy.
 - Obrázky do repa jen bez metadat. Exporty z Canvy zapisují do PNG celé jméno autora a ID účtu; `scripts/ikony.py` zdroj loga čistí sám, ostatní kontroluje Morgoth.
-- Bezpečnostní hlavičky: `public/_headers` (Cloudflare Pages, majaleshb.cz) a `vercel.json` (Vercel). Content-Security-Policy je zatím jen v režimu hlášení (`-Report-Only`); když 1–2 týdny nic nehlásí, přejmenovat na `Content-Security-Policy`.
+- Bezpečnostní hlavičky: `public/_headers` (Cloudflare Pages, majaleshb.cz). Content-Security-Policy je zatím jen v režimu hlášení (`-Report-Only`); když 1–2 týdny nic nehlásí, přejmenovat na `Content-Security-Policy`.
 - `src/pages/404.astro`: neexistující adresy vrací skutečnou 404 (dřív Cloudflare vracel hlavní stránku).
 
 ## Vizuál

@@ -1,4 +1,4 @@
-# Bezpečnostní hlavičky pro Cloudflare Pages (majaleshb.cz). Pro Vercel totéž ve vercel.json.
+# Bezpečnostní hlavičky pro Cloudflare Pages (majaleshb.cz).
 # nosniff a Referrer-Policy posílá Cloudflare sám.
 # CSP je zatím jen v režimu hlášení (Report-Only), nic neblokuje. Když konzole prohlížeče 1–2 týdny
 # nehlásí „[Report Only] Refused to…“, přejmenovat na Content-Security-Policy a připsat ; upgrade-insecure-requests.
