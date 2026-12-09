@@ -13,3 +13,6 @@ render/
 
 # balík fotek patří do soukromého pracovního repa (fotky bez ověřeného souhlasu), ne sem
 fotky-balik/
+
+# Python cache
+__pycache__/
