@@ -210,19 +210,20 @@
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath d='M0 6 Q8 2 16 6 T32 6' fill='none' stroke='%23ff4fa3' stroke-width='2'/%3E%3C/svg%3E") repeat-x left center;
     background-size: 32px 12px;
   }
-  /* odpočet jako pás: velká čísla se stínem, bez krabiček (!important přebije třídy Tailwindu v Odpocet.astro) */
+  /* odpočet jako pás: velká čísla se stínem, v tenkých sytě růžových rámečcích (!important přebije třídy Tailwindu v Odpocet.astro) */
   .odpocet-velky .odpocet {
     max-width: none !important;
     gap: clamp(0.75rem, 3vw, 2.5rem);
   }
   .odpocet-velky .odpocet > div {
-    border: 0 !important;
+    border: 2px solid var(--color-hot) !important;
+    border-radius: 1.25rem !important;
     background: none !important;
-    padding: 0 !important;
+    padding: clamp(0.6rem, 2vw, 1rem) clamp(0.6rem, 2vw, 1.25rem) !important;
     text-align: left !important;
   }
   .odpocet-velky .odpocet [data-k] {
-    font-size: clamp(3rem, 11vw, 6.5rem) !important;
+    font-size: clamp(2.4rem, 9vw, 5.5rem) !important;
     text-shadow: 0.064em 0.022em 0 var(--color-hot);
   }
   .odpocet-velky .odpocet [data-k] + span {
