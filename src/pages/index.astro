@@ -160,11 +160,14 @@ const schema = {
   </section>
 
   <!-- Partneři CTA -->
-  <section class="sekce predel" aria-labelledby="cta-nadpis">
+  <section class="sekce vlny" aria-labelledby="cta-nadpis">
     <div class="obal">
       <div class="na-modre rounded-[2rem] p-8 sm:p-12 lg:p-16 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
       <div>
         <h2 id="cta-nadpis" class="display text-[clamp(2.8rem,8vw,5.5rem)]">Podpořte<br />Majáles {AKCE.rok}</h2>
+        <div class="mt-8 flex gap-3 sm:gap-5" aria-hidden="true">
+          {[1, 2, 3, 4].map(() => <Kvet class="size-12 sm:size-16" />)}
+        </div>
       </div>
       <div>
         <p class="text-lg leading-relaxed">
