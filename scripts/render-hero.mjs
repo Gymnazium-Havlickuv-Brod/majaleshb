@@ -10,18 +10,19 @@
 //   node scripts/render-hero.mjs desktop --fps 30     # jen jedna
 //   node scripts/render-hero.mjs --jen-kodovat        # snímky už jsou v render/, jen znovu zakódovat
 //   --url http://localhost:4321  --smycka 36  --ffmpeg C:\cesta\ffmpeg.exe
+//   --crf 29                                      # H.264 s pevnou kvalitou místo dvou průchodů na cílovou velikost
 import { chromium } from 'playwright';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync, copyFileSync, existsSync, statSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync, copyFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 // okno a pixel ratio prohlížeče při renderu; plátno = sekce hero (okno bez hlavičky)
-// sirka = šířka videa (render je ostřejší, zmenšení vyhladí hrany), crf = kvalita x264 (nižší = lepší a větší)
+// sirka = šířka videa (render je ostřejší, zmenšení vyhladí hrany)
 const VARIANTY = {
   // desktop širší (≈ 2 : 1): široké monitory pak neuříznou věž radnice, užší ořežou jen okraje
-  desktop: { width: 1920, height: 1000, dpr: 2, sirka: 2560, crf: 28 },
-  tablet: { width: 820, height: 1180, dpr: 2.5, sirka: 1640, crf: 26 },
-  mobil: { width: 390, height: 844, dpr: 3, sirka: 1080, crf: 23 },
+  desktop: { width: 1920, height: 1000, dpr: 2, sirka: 2560 },
+  tablet: { width: 820, height: 1180, dpr: 2.5, sirka: 1640 },
+  mobil: { width: 390, height: 844, dpr: 3, sirka: 1080 },
 };
 
 const args = process.argv.slice(2);
@@ -33,11 +34,14 @@ const URL_BASE = volba('url', 'http://localhost:4321');
 const FPS = Number(volba('fps', 30));
 const SMYCKA = volba('smycka', '');
 const JEN_KODOVAT = args.includes('--jen-kodovat');
+const CRF = volba('crf', '');
+// Cloudflare Pages bere soubory max. 25 MiB: H.264 se kóduje dvouprůchodově přesně na tuhle velikost (s rezervou)
+const CIL_MIB = 23;
 const FFMPEG =
   volba('ffmpeg', '') ||
   ['C:/dev/_tools/tools/ffmpeg/ffmpeg-8.0.1-essentials_build/bin/ffmpeg.exe'].find((p) => existsSync(p)) ||
   'ffmpeg';
-const hodnotyVoleb = new Set(['url', 'fps', 'smycka', 'ffmpeg'].map((j) => volba(j)));
+const hodnotyVoleb = new Set(['url', 'fps', 'smycka', 'ffmpeg', 'crf'].map((j) => volba(j)));
 const vybrane = args.filter((a) => VARIANTY[a] && !hodnotyVoleb.has(a));
 const varianty = vybrane.length ? vybrane : Object.keys(VARIANTY);
 
@@ -84,12 +88,19 @@ function zakoduj(jmeno) {
   mkdirSync('src/assets/hero-video', { recursive: true });
   const mp4 = `public/hero/majales-${jmeno}.mp4`;
   // AV1 (SVT, CRF 44) je hlavní: zhruba poloviční při SSIM ≈ 0,985. H.264 je záloha pro prohlížeče bez AV1 (starší iPhony).
-  // Cloudflare Pages bere soubory max. 25 MiB. Detailní scéna (12/2026) má hodně pohybu, proto H.264
-  // desktop CRF 28 (23,5 MiB), tablet 26 (23,7 MiB), mobil 23 (23,8 MiB); po změně scény velikosti ověřit.
-  // faststart = začne hrát hned při stahování; crf podle varianty (VARIANTY).
-  // CRF 32/28 dělalo na obloze pruhy a v davu kostičky; CRF 22 + aq-mode 3 (lepší přechody v tmavých plochách),
-  // preset slower a klíčový snímek po 5 s drží kvalitu (SSIM ≈ 0,99) za cenu zhruba dvojnásobné velikosti.
-  ffmpeg(...vstup, ...sude, '-c:v', 'libx264', '-preset', 'slower', '-tune', 'animation', '-crf', String(VARIANTY[jmeno].crf), '-x264-params', 'aq-mode=3:ref=6', '-pix_fmt', 'yuv420p', '-g', String(FPS * 5), '-movflags', '+faststart', '-an', mp4);
+  // H.264 dvouprůchodově na CIL_MIB: realistická scéna (12/2026) by na CRF 28 měla ~28 MiB, takže pevná kvalita by se
+  // musela hádat; dva průchody rozdělí bity tam, kde je potřeba (dav, okna), a velikost trefí na pár procent.
+  // aq-mode 3 drží přechody na obloze bez pruhů, klíčový snímek po 5 s, faststart = hraje hned při stahování.
+  const x264 = ['-c:v', 'libx264', '-preset', 'slower', '-tune', 'animation', '-x264-params', 'aq-mode=3:ref=6', '-pix_fmt', 'yuv420p', '-g', String(FPS * 5)];
+  if (CRF) {
+    ffmpeg(...vstup, ...sude, ...x264, '-crf', CRF, '-movflags', '+faststart', '-an', mp4);
+  } else {
+    const snimku = readdirSync(join('render', jmeno)).filter((f) => f.endsWith('.jpg')).length;
+    const kbps = Math.floor((CIL_MIB * 8 * 1048576) / (snimku / FPS) / 1000);
+    const log = ['-b:v', `${kbps}k`, '-passlogfile', join('render', `x264-${jmeno}`)];
+    ffmpeg(...vstup, ...sude, ...x264, ...log, '-pass', '1', '-an', '-f', 'null', '-');
+    ffmpeg(...vstup, ...sude, ...x264, ...log, '-pass', '2', '-movflags', '+faststart', '-an', mp4);
+  }
   const av1 = `public/hero/majales-${jmeno}-av1.mp4`;
   ffmpeg(...vstup, ...sude, '-c:v', 'libsvtav1', '-preset', '5', '-crf', '44', '-svtav1-params', 'tune=0', '-pix_fmt', 'yuv420p', '-g', String(FPS * 5), '-movflags', '+faststart', '-an', av1);
   // plakát = první snímek smyčky (Astro z něj udělá AVIF/WebP)
