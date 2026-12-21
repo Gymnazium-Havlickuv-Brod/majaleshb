@@ -1,40 +1,44 @@
 ---
-// Jak bude vypadat den: časová osa dopoledne → odpoledne → večer ve světle růžovém boxu.
-// Ikony částí dne v modrých kolečkách spojuje modrá čára: na PC vodorovně přes středy sloupců, na mobilu svisle vlevo.
+// Jak bude vypadat den: časová osa dopoledne → odpoledne → večer. Styl plakátu jako odpočet a line-up:
+// modrý panel na „zmrzlinovém“ pozadí (růžové slunce z vlnitých paprsků, .vlny), části dne velkým Antonem
+// s tvrdým sytě růžovým stínem. Ikony v růžových kolečkách spojuje vlnitá sytě růžová čára: na PC vodorovně
+// přes středy sloupců, na mobilu svisle vlevo.
 // Pozvánka na pátek 21. 5. (hra pro osmáky ze základních škol) je tu zatím schválně vynechaná, vrátí se později.
 import { DEN } from '../data/akce';
 ---
 
-<div class="mt-20 rounded-[2rem] bg-ruzova text-modra p-6 sm:p-10">
-  <h3 class="kicker md:text-center">Jak bude vypadat den</h3>
-  <ol class="osa mt-7 grid gap-8 md:grid-cols-3 md:gap-6">
-    {
-      DEN.map((d) => (
-        <li>
-          <span class="osa-ikona" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              {/* východ slunce: všechny tři paprsky stejně daleko od slunce (střed 12 / 15,5) */}
-              {d.ikona === 'rano' && <path d="M3 15.5h18M7 15.5a5 5 0 0 1 10 0M12 7V4.7M6 9.5L4.4 7.9M18 9.5L19.6 7.9M9 19.5h6" />}
-              {d.ikona === 'slunce' && (
-                <Fragment>
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
-                </Fragment>
-              )}
-              {d.ikona === 'mesic' && (
-                <Fragment>
-                  <path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.2 6.2 0 0 0 10 10z" />
-                  <path d="M17 3.5v3M15.5 5h3" />
-                </Fragment>
-              )}
-            </svg>
-          </span>
-          <p class="display text-4xl">{d.kdy}</p>
-          <p class="mt-2">{d.co}</p>
-        </li>
-      ))
-    }
-  </ol>
+<div class="vlny mt-20 rounded-[2rem] p-4 sm:p-10 lg:p-14">
+  <div class="na-modre rounded-[1.5rem] px-6 py-8 sm:p-10">
+    <h3 class="kicker md:text-center">Jak bude vypadat den</h3>
+    <ol class="osa mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
+      {
+        DEN.map((d) => (
+          <li>
+            <span class="osa-ikona" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                {/* východ slunce: všechny tři paprsky stejně daleko od slunce (střed 12 / 15,5) */}
+                {d.ikona === 'rano' && <path d="M3 15.5h18M7 15.5a5 5 0 0 1 10 0M12 7V4.7M6 9.5L4.4 7.9M18 9.5L19.6 7.9M9 19.5h6" />}
+                {d.ikona === 'slunce' && (
+                  <Fragment>
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+                  </Fragment>
+                )}
+                {d.ikona === 'mesic' && (
+                  <Fragment>
+                    <path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.2 6.2 0 0 0 10 10z" />
+                    <path d="M17 3.5v3M15.5 5h3" />
+                  </Fragment>
+                )}
+              </svg>
+            </span>
+            <p class="display osa-kdy">{d.kdy}</p>
+            <p class="mt-2 text-balance">{d.co}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
 </div>
 
 <style>
@@ -54,40 +58,53 @@ import { DEN } from '../data/akce';
     width: 3rem;
     height: 3rem;
     border-radius: 999px;
-    background: var(--color-modra);
-    color: var(--color-ruzova);
+    background: var(--color-ruzova);
+    color: var(--color-modra);
+    /* tvrdý sytě růžový stín jako u nápisů */
+    box-shadow: 0.2rem 0.1rem 0 var(--color-hot);
   }
   .osa-ikona svg {
     width: 1.6rem;
     height: 1.6rem;
   }
-  /* spojnice od středu ikony ke středu další ikony */
+  /* jednořádkové, háček u VEČER má nad sebou místo díky řádkování .display */
+  .osa-kdy {
+    font-size: clamp(1.9rem, 9vw, 2.3rem);
+    text-shadow: 0.064em 0.022em 0 var(--color-hot);
+  }
+  /* vlnitá spojnice od středu ikony ke středu další ikony (vlnovka jako u předělu sekcí, jen výraznější) */
   .osa li:not(:last-child)::before {
     content: '';
     position: absolute;
-    background: var(--color-modra);
-    left: calc(1.5rem - 1px);
+    left: calc(1.5rem - 6px);
     top: 1.5rem;
     bottom: -2rem;
-    width: 2px;
+    width: 12px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='32'%3E%3Cpath d='M6 0 Q1.5 8 6 16 T6 32' fill='none' stroke='%23ff4fa3' stroke-width='2.5'/%3E%3C/svg%3E") repeat-y center top;
+    background-size: 12px 32px;
   }
   /* od md: vodorovná osa, ikony i text na středu sloupců, čára přesně mezi středy ikon (mezera sloupců 1,5rem) */
   @media (min-width: 768px) {
     .osa li {
       padding-left: 0;
-      padding-top: 4.5rem;
+      padding-top: 4.75rem;
       text-align: center;
     }
     .osa-ikona {
       left: 50%;
       transform: translateX(-50%);
     }
+    .osa-kdy {
+      font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+    }
     .osa li:not(:last-child)::before {
       left: 50%;
-      top: calc(1.5rem - 1px);
+      top: calc(1.5rem - 6px);
       bottom: auto;
       width: calc(100% + 1.5rem);
-      height: 2px;
+      height: 12px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath d='M0 6 Q8 1.5 16 6 T32 6' fill='none' stroke='%23ff4fa3' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x left center;
+      background-size: 32px 12px;
     }
   }
 </style>
