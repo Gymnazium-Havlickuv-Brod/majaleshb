@@ -9,10 +9,10 @@ const jednotky = [
 ---
 
 <!-- čtyři stejně široké boxy; na úzkém telefonu se vejdou i s popiskem SEKUND -->
-<div class="odpocet grid grid-cols-4 gap-2 sm:gap-3 max-w-[22rem] sm:max-w-[24rem]" data-cil={AKCE.zacatek} aria-label={`Odpočet do ${AKCE.datum}`} role="timer">
+<div class="odpocet w-full grid grid-cols-4 gap-2 sm:gap-3 max-w-[22rem] sm:max-w-[24rem]" data-cil={AKCE.zacatek} aria-label={`Odpočet do ${AKCE.datum}`} role="timer">
   {
     jednotky.map(([k, n]) => (
-      <div class="rounded-2xl bg-modra karta px-1.5 sm:px-3 py-2 text-center">
+      <div class="rounded-2xl na-modre karta px-1.5 sm:px-3 py-2 text-center">
         <span class="display block text-[clamp(1.8rem,6vw,2.6rem)] leading-none tabular-nums" data-k={k}>
           –
         </span>

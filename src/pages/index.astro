@@ -6,6 +6,7 @@ import Galerie from '../components/Galerie.astro';
 import PartneriLoga from '../components/PartneriLoga.astro';
 import Kvet from '../components/Kvet.astro';
 import PrubehDne from '../components/PrubehDne.astro';
+import Odpocet from '../components/Odpocet.astro';
 import { AKCE, PAS, PROGRAM, LINEUP } from '../data/akce';
 import { podleRole, OG_FOTO } from '../data/fotky';
 
@@ -59,6 +60,12 @@ const schema = {
       {[0, 1].map(() => PAS.concat(PAS).map((t) => <span class="flex items-center gap-8">{t}<Kvet class="size-[0.8em] shrink-0" /></span>))}
     </div>
   </div>
+
+  <!-- odpočet: pod úvodem, ať se v hero nehýbe moc věcí najednou -->
+  <section class="obal pt-12 sm:pt-16 flex flex-col items-center text-center" aria-label="Odpočet do Majálesu">
+    <p class="kicker mb-4">Do Majálesu zbývá</p>
+    <Odpocet />
+  </section>
 
   <!-- O Majálesu -->
   <section id="o-majalesu" class="sekce" aria-labelledby="o-nadpis">
