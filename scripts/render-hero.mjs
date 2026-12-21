@@ -19,9 +19,9 @@ import { join } from 'node:path';
 // sirka = šířka videa (render je ostřejší, zmenšení vyhladí hrany), crf = kvalita x264 (nižší = lepší a větší)
 const VARIANTY = {
   // desktop širší (≈ 2 : 1): široké monitory pak neuříznou věž radnice, užší ořežou jen okraje
-  desktop: { width: 1920, height: 1000, dpr: 2, sirka: 2560, crf: 26 },
+  desktop: { width: 1920, height: 1000, dpr: 2, sirka: 2560, crf: 28 },
   tablet: { width: 820, height: 1180, dpr: 2.5, sirka: 1640, crf: 26 },
-  mobil: { width: 390, height: 844, dpr: 3, sirka: 1080, crf: 22 },
+  mobil: { width: 390, height: 844, dpr: 3, sirka: 1080, crf: 23 },
 };
 
 const args = process.argv.slice(2);
@@ -84,7 +84,8 @@ function zakoduj(jmeno) {
   mkdirSync('src/assets/hero-video', { recursive: true });
   const mp4 = `public/hero/majales-${jmeno}.mp4`;
   // AV1 (SVT, CRF 44) je hlavní: zhruba poloviční při SSIM ≈ 0,985. H.264 je záloha pro prohlížeče bez AV1 (starší iPhony).
-  // Cloudflare Pages bere soubory max. 25 MiB, proto desktop/tablet H.264 na CRF 26.
+  // Cloudflare Pages bere soubory max. 25 MiB. Detailní scéna (12/2026) má hodně pohybu, proto H.264
+  // desktop CRF 28 (23,5 MiB), tablet 26 (23,7 MiB), mobil 23 (23,8 MiB); po změně scény velikosti ověřit.
   // faststart = začne hrát hned při stahování; crf podle varianty (VARIANTY).
   // CRF 32/28 dělalo na obloze pruhy a v davu kostičky; CRF 22 + aq-mode 3 (lepší přechody v tmavých plochách),
   // preset slower a klíčový snímek po 5 s drží kvalitu (SSIM ≈ 0,99) za cenu zhruba dvojnásobné velikosti.
