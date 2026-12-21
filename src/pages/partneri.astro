@@ -23,8 +23,9 @@ const zajem = (u: (typeof UROVNE)[number]) =>
   description={`Podpořte studentský Majáles ${AKCE.datum} na Havlíčkově náměstí. Úrovně partnerství od 5 000 Kč, věcný dar i individuální nabídka.`}
 >
   <!-- úvod -->
-  <section class="na-modre overflow-hidden">
-    <div class="obal pt-12 pb-16 sm:pt-16 sm:pb-24 grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+  <section class="vlny overflow-hidden">
+    <div class="obal py-10 sm:py-16">
+    <div class="na-modre rounded-[2rem] p-6 sm:p-12 lg:p-16 grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
       <div>
         <h1 class="display text-[clamp(3.5rem,12vw,8.5rem)]">Buďte<br />u toho</h1>
         <p class="mt-6 max-w-xl text-lg leading-relaxed">
@@ -39,6 +40,7 @@ const zajem = (u: (typeof UROVNE)[number]) =>
       <div class="relative">
         <Image src={foto.img} alt={foto.alt} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 42vw, 92vw" loading="eager" class="w-full aspect-[4/3] object-cover rounded-[2rem] rotate-[1.5deg] ring-4 ring-hot" />
       </div>
+    </div>
     </div>
   </section>
 

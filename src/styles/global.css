@@ -183,9 +183,11 @@
    Jako na plakátu „Majáles má nový web!“: hlavní nápis v úvodu s tvrdým sytě růžovým stínem, zrnitá modrá,
    pod modrým panelem slunce z vlnitých kulatých paprsků, vlnovka pod nadpisy sekcí. */
 @layer components {
-  /* stín jen pod úplně hlavním nápisem MAJÁLES v úvodu */
-  #hero-nadpis span {
-    text-shadow: 0.035em 0.06em 0 var(--color-hot);
+  /* tvrdý sytě růžový stín jen pod hlavním nápisem MAJÁLES a datem v úvodu
+     (jako v Canvě: směr -71°, posun 37, bez rozmazání) */
+  #hero-nadpis span,
+  .hero3d-datum > p.display {
+    text-shadow: 0.022em 0.064em 0 var(--color-hot);
   }
   /* zrno přes modrou (jako tisk na plakátu) */
   .na-modre {
@@ -195,14 +197,8 @@
   .vlny {
     background: var(--color-ruzova) url('/vzory/slunce.svg') center / cover no-repeat;
   }
-  /* vlnovka pod nadpisy sekcí */
-  h2.display::after {
-    content: '';
-    display: block;
-    width: min(14rem, 70%);
-    height: 0.9rem;
-    margin-top: 0.35em;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14'%3E%3Cpath d='M0 7 Q10 0 20 7 T40 7' fill='none' stroke='%23ff4fa3' stroke-width='5'/%3E%3C/svg%3E") repeat-x;
-    background-size: 40px 14px;
+  /* mezi bílými sekcemi žádná rovná čára */
+  .predel {
+    border-top: 0;
   }
 }
