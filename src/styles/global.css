@@ -193,9 +193,9 @@
   .na-modre {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='z'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23z)'/%3E%3C/svg%3E");
   }
-  /* slunce: vlnité kulaté paprsky ze středu, světle a sytě růžová */
+  /* slunce: vlnité kulaté paprsky zleva zdola, nesouměrné (vyrábí scripts/slunce.py), světle a sytě růžová */
   .vlny {
-    background: var(--color-ruzova) url('/vzory/slunce.svg') center / cover no-repeat;
+    background: var(--color-ruzova) url('/vzory/slunce.svg') left bottom / cover no-repeat;
   }
   /* mezi bílými sekcemi lehce vlnitá sytě růžová čára místo rovné */
   .predel {
