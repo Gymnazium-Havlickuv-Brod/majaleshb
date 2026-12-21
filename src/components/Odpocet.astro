@@ -1,5 +1,13 @@
 ---
 import { AKCE } from '../data/akce';
+import Kvet from './Kvet.astro';
+
+interface Props {
+  /** velká čísla volně v řadě, mezi nimi kvítky jako v běžícím pásu (úvodní stránka); bez toho čtyři stejně
+   *  široké boxy, které se na úzkém telefonu vejdou i s popiskem SEKUND (archiv 3D hero) */
+  rada?: boolean;
+}
+const { rada = false } = Astro.props;
 const jednotky = [
   ['d', 'dní'],
   ['h', 'hodin'],
@@ -8,32 +16,48 @@ const jednotky = [
 ];
 ---
 
-<!-- čtyři stejně široké boxy; na úzkém telefonu se vejdou i s popiskem SEKUND -->
-<div class="odpocet w-full grid grid-cols-4 gap-2 sm:gap-3 max-w-[22rem] sm:max-w-[24rem]" data-cil={AKCE.zacatek} aria-label={`Odpočet do ${AKCE.datum}`} role="timer">
-  {
-    jednotky.map(([k, n]) => (
-      <div class="rounded-2xl na-modre karta px-1.5 sm:px-3 py-2 text-center">
-        <span class="display block text-[clamp(1.8rem,6vw,2.6rem)] leading-none tabular-nums" data-k={k}>
-          –
-        </span>
-        <span class="mt-1 block text-[0.65rem] tracking-[0.1em] sm:text-[0.7rem] sm:tracking-[0.14em] uppercase">{n}</span>
-      </div>
-    ))
-  }
-</div>
+{
+  rada ? (
+    <div class="odpocet odpocet-rada" data-cil={AKCE.zacatek} aria-label={`Odpočet do ${AKCE.datum}`} role="timer">
+      {jednotky.map(([k, n], i) => (
+        <Fragment>
+          {i > 0 && <Kvet class="odpocet-kvet" />}
+          <div class="odpocet-polozka">
+            <span class="display odpocet-cislo" data-k={k}>
+              –
+            </span>
+            <span class="odpocet-popisek">{n}</span>
+          </div>
+        </Fragment>
+      ))}
+    </div>
+  ) : (
+    <div class="odpocet w-full grid grid-cols-4 gap-2 sm:gap-3 max-w-[22rem] sm:max-w-[24rem]" data-cil={AKCE.zacatek} aria-label={`Odpočet do ${AKCE.datum}`} role="timer">
+      {jednotky.map(([k, n]) => (
+        <div class="rounded-2xl na-modre karta px-1.5 sm:px-3 py-2 text-center">
+          <span class="display block text-[clamp(1.8rem,6vw,2.6rem)] leading-none" data-k={k}>
+            –
+          </span>
+          <span class="mt-1 block text-[0.65rem] tracking-[0.1em] sm:text-[0.7rem] sm:tracking-[0.14em] uppercase">{n}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 <script>
-  const el = document.querySelector<HTMLElement>('.odpocet');
-  if (el) {
+  // Anton nemá tabulkové číslice (jednička je užší), proto hodiny, minuty a sekundy jdou po číslicích do políček
+  // stejné šířky (.odpocet .c v global.css) – čísla při tikání neposkakují. Dny se mění jednou za den, ty zůstávají v kuse.
+  const cislice = (n: number) => [...String(n).padStart(2, '0')].map((c) => `<span class="c">${c}</span>`).join('');
+  for (const el of document.querySelectorAll<HTMLElement>('.odpocet')) {
     const cil = new Date(el.dataset.cil!).getTime();
     const pole = Object.fromEntries([...el.querySelectorAll<HTMLElement>('[data-k]')].map((s) => [s.dataset.k, s]));
     const tik = () => {
-      const zbyva = Math.max(0, cil - Date.now());
-      const s = Math.floor(zbyva / 1000);
+      const s = Math.floor(Math.max(0, cil - Date.now()) / 1000);
       pole.d.textContent = String(Math.floor(s / 86400));
-      pole.h.textContent = String(Math.floor((s % 86400) / 3600)).padStart(2, '0');
-      pole.m.textContent = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-      pole.s.textContent = String(s % 60).padStart(2, '0');
+      pole.h.innerHTML = cislice(Math.floor((s % 86400) / 3600));
+      pole.m.innerHTML = cislice(Math.floor((s % 3600) / 60));
+      pole.s.innerHTML = cislice(s % 60);
     };
     tik();
     setInterval(tik, 1000);

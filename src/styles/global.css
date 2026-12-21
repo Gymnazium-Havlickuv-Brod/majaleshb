@@ -210,26 +210,40 @@
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath d='M0 6 Q8 2 16 6 T32 6' fill='none' stroke='%23ff4fa3' stroke-width='2'/%3E%3C/svg%3E") repeat-x left center;
     background-size: 32px 12px;
   }
-  /* odpočet jako pás: velká čísla se stínem, v tenkých světle růžových rámečcích (!important přebije třídy Tailwindu v Odpocet.astro) */
-  .odpocet-velky .odpocet {
-    max-width: none !important;
-    gap: clamp(0.75rem, 3vw, 2.5rem);
+  /* odpočet pod úvodem (Odpocet rada): velká čísla se stínem volně v řadě bez rámečků,
+     mezi nimi kvítky jako v běžícím pásu; uživatel si ho vybral z pěti variant 21. 12. 2026 */
+  .odpocet-rada {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: clamp(0.35rem, 2vw, 1.5rem);
   }
-  .odpocet-velky .odpocet > div {
-    border: 2px solid var(--color-ruzova) !important;
-    border-radius: 1.25rem !important;
-    background: none !important;
-    padding: clamp(0.6rem, 2vw, 1rem) clamp(0.6rem, 2vw, 1.25rem) !important;
-    text-align: left !important;
+  .odpocet-polozka {
+    display: flex;
+    flex-direction: column;
   }
-  .odpocet-velky .odpocet [data-k] {
-    font-size: clamp(2.4rem, 9vw, 5.5rem) !important;
+  .odpocet-rada .odpocet-cislo {
+    font-size: clamp(2.9rem, 10vw, 6.5rem);
+    line-height: 1;
     text-shadow: 0.064em 0.022em 0 var(--color-hot);
   }
-  .odpocet-velky .odpocet [data-k] + span {
-    font-size: 0.8rem !important;
+  .odpocet-popisek {
+    margin-top: 0.4rem;
+    font-size: clamp(0.62rem, 2.2vw, 0.85rem);
     font-weight: 700;
-    letter-spacing: 0.14em !important;
-    margin-top: 0.4rem !important;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  /* kvítek na výšku uprostřed čísla: (velikost čísla − velikost kvítku) / 2 */
+  .odpocet-kvet {
+    width: clamp(0.8rem, 2.6vw, 1.7rem);
+    flex-shrink: 0;
+    margin-top: clamp(1rem, 3.7vw, 2.4rem);
+  }
+  /* políčka stejné šířky pro číslice hodin, minut a sekund (Anton nemá tabulkové číslice) */
+  .odpocet [data-k] .c {
+    display: inline-block;
+    width: 0.49em;
+    text-align: center;
   }
 }
