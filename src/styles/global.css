@@ -201,9 +201,26 @@
   .na-modre {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='z'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23z)'/%3E%3C/svg%3E");
   }
-  /* slunce: vlnité kulaté paprsky zleva zdola, nesouměrné (vyrábí scripts/slunce.py), světle a sytě růžová */
+  /* slunce: vlnité kulaté paprsky zleva zdola, nesouměrné (vyrábí scripts/slunce.py), světle a sytě růžová.
+     Střed je na plátně na 18,75 % × 69,23 % a stejná background-position ho posadí na stejné místo sekce,
+     vždy za modrý panel (dřív v sekcích s větším odsazením vykukoval zpod panelu) */
   .vlny {
-    background: var(--color-ruzova) url('/vzory/slunce.svg') left bottom / cover no-repeat;
+    background: var(--color-ruzova) url('/vzory/slunce.svg') 18.75% 69.23% / cover no-repeat;
+  }
+  /* velmi široké obrazovky: panel je uprostřed a střed slunce (18,75 % šířky) by vykukoval vlevo vedle něj;
+     o polovinu větší slunce zarovnané vlevo posune střed na 28 % šířky, za panel */
+  @media (min-width: 1940px) {
+    .vlny {
+      background-size: 150% auto;
+      background-position: left 69.23%;
+    }
+  }
+  /* mobil a tablet: verze se středem na 35 % × 45 % plátna i sekce, na úzké obrazovce taky za panelem */
+  @media (max-width: 1023px) {
+    .vlny {
+      background-image: url('/vzory/slunce-mobil.svg');
+      background-position: 35% 45%;
+    }
   }
   /* mezi bílými sekcemi lehce vlnitá sytě růžová čára místo rovné */
   .predel {
