@@ -1,44 +1,41 @@
 ---
-// Jak bude vypadat den: časová osa dopoledne → odpoledne → večer. Styl plakátu jako odpočet a line-up:
-// modrý panel na „zmrzlinovém“ pozadí (růžové slunce z vlnitých paprsků, .vlny), části dne velkým Antonem
-// s tvrdým sytě růžovým stínem. Ikony v růžových kolečkách spojuje vlnitá sytě růžová čára: na PC vodorovně
-// přes středy sloupců, na mobilu svisle vlevo.
+// Jak bude vypadat den: časová osa dopoledne → odpoledne → večer. Styl plakátu: modrý panel (bez vlnitého
+// slunce kolem), části dne velkým Antonem s tvrdým sytě růžovým stínem. Ikony v růžových kolečkách spojuje
+// vlnitá sytě růžová čára: na PC vodorovně přes středy sloupců, na mobilu svisle vlevo.
 // Pozvánka na pátek 21. 5. (hra pro osmáky ze základních škol) je tu zatím schválně vynechaná, vrátí se později.
 import { DEN } from '../data/akce';
 ---
 
-<div class="vlny mt-20 rounded-[2rem] p-4 sm:p-10 lg:p-14">
-  <div class="na-modre rounded-[1.5rem] px-6 py-8 sm:p-10">
-    <h3 class="kicker md:text-center">Jak bude vypadat den</h3>
-    <ol class="osa mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
-      {
-        DEN.map((d) => (
-          <li>
-            <span class="osa-ikona" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                {/* východ slunce: všechny tři paprsky stejně daleko od slunce (střed 12 / 15,5) */}
-                {d.ikona === 'rano' && <path d="M3 15.5h18M7 15.5a5 5 0 0 1 10 0M12 7V4.7M6 9.5L4.4 7.9M18 9.5L19.6 7.9M9 19.5h6" />}
-                {d.ikona === 'slunce' && (
-                  <Fragment>
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
-                  </Fragment>
-                )}
-                {d.ikona === 'mesic' && (
-                  <Fragment>
-                    <path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.2 6.2 0 0 0 10 10z" />
-                    <path d="M17 3.5v3M15.5 5h3" />
-                  </Fragment>
-                )}
-              </svg>
-            </span>
-            <p class="display osa-kdy">{d.kdy}</p>
-            <p class="mt-2 text-balance">{d.co}</p>
-          </li>
-        ))
-      }
-    </ol>
-  </div>
+<div class="na-modre mt-20 rounded-[2rem] px-6 py-8 sm:p-10 lg:px-14 lg:py-12">
+  <h3 class="kicker md:text-center">Jak bude vypadat den</h3>
+  <ol class="osa mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
+    {
+      DEN.map((d) => (
+        <li>
+          <span class="osa-ikona" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              {/* východ slunce: všechny tři paprsky stejně daleko od slunce (střed 12 / 15,5) */}
+              {d.ikona === 'rano' && <path d="M3 15.5h18M7 15.5a5 5 0 0 1 10 0M12 7V4.7M6 9.5L4.4 7.9M18 9.5L19.6 7.9M9 19.5h6" />}
+              {d.ikona === 'slunce' && (
+                <Fragment>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+                </Fragment>
+              )}
+              {d.ikona === 'mesic' && (
+                <Fragment>
+                  <path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.2 6.2 0 0 0 10 10z" />
+                  <path d="M17 3.5v3M15.5 5h3" />
+                </Fragment>
+              )}
+            </svg>
+          </span>
+          <p class="display osa-kdy">{d.kdy}</p>
+          <p class="mt-2 text-balance">{d.co}</p>
+        </li>
+      ))
+    }
+  </ol>
 </div>
 
 <style>
