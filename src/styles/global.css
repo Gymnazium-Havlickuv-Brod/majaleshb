@@ -89,6 +89,14 @@
     margin-inline: auto;
     padding-inline: clamp(1rem, 4vw, 2.5rem);
   }
+  /* široký obal pro menu a text v úvodu: na velkých monitorech u levého kraje obrazovky, ne v úzkém středu
+     (do ~1000 px stejný jako .obal); logo v menu a nápis MAJÁLES tak začínají na stejném místě */
+  .obal-siroky {
+    width: 100%;
+    max-width: 120rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 5rem);
+  }
   .sekce {
     padding-block: clamp(4rem, 10vw, 8rem);
   }
