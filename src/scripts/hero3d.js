@@ -375,6 +375,12 @@ export async function init(root) {
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 0 }));
   composer.addPass(new RenderPass(scene, camera));
   const zare = new UnrealBloomPass(new Vector2(256, 256), 0.55, 0.45, 1.0);
+  // pojistka: jediný pixel NaN/Inf z kteréhokoli materiálu by záře rozmazala do velkého černého obdélníku;
+  // isnan() překladač D3D (ANGLE) vyhodí, proto test přes bity exponentu
+  zare.materialHighPassFilter.fragmentShader = zare.materialHighPassFilter.fragmentShader.replace(
+    'vec4 texel = texture2D( tDiffuse, vUv );',
+    'vec4 texel = texture2D( tDiffuse, vUv );\n\t\t\tif ( any( equal( floatBitsToUint( texel ) & 0x7f800000u, uvec4( 0x7f800000u ) ) ) ) texel = vec4( 0.0 );',
+  );
   composer.addPass(zare);
   composer.addPass(new OutputPass());
 
@@ -1443,8 +1449,10 @@ export async function init(root) {
         uniform float uI;
         varying float vH; varying vec3 vN; varying vec3 vV; varying vec3 vC;
         void main() {
-          float f = abs(dot(normalize(vN), normalize(vV)));
-          float a = pow(f, 1.6) * (0.14 + 0.86 * pow(vH, 1.3)) * (1.0 - smoothstep(0.88, 1.0, vH)) * uI;
+          // na vzdáleném konci paprsku dá interpolace vH nepatrně pod nulu a pow() ze záporného čísla je NaN
+          float h = clamp(vH, 0.0, 1.0);
+          float f = clamp(abs(dot(normalize(vN), normalize(vV))), 1e-6, 1.0);
+          float a = pow(f, 1.6) * (0.14 + 0.86 * pow(max(h, 1e-6), 1.3)) * (1.0 - smoothstep(0.88, 1.0, h)) * uI;
           gl_FragColor = vec4(vC * a, 1.0);
         }`,
       transparent: true,
