@@ -212,19 +212,26 @@
   }
   /* odpočet pod úvodem (Odpocet rada): velká čísla se stínem volně v řadě bez rámečků,
      mezi nimi kvítky jako v běžícím pásu; uživatel si ho vybral z pěti variant 21. 12. 2026 */
+  /* velikost čísel podle skutečné šířky řádku (vedle nadpisu je od 1024 px míň místa než na celou šířku):
+     celá řada je nejvýš ~6,4 em širokého písma čísel, proto 15 % šířky kontejneru */
   .odpocet-rada {
+    container-type: inline-size;
+  }
+  .odpocet-radek {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: clamp(0.35rem, 2vw, 1.5rem);
+    gap: 0.12em;
+    font-size: min(6.5rem, 15cqi);
   }
   .odpocet-polozka {
     display: flex;
     flex-direction: column;
+    flex-shrink: 0;
   }
-  .odpocet-rada .odpocet-cislo {
-    font-size: clamp(2.9rem, 10vw, 6.5rem);
+  .odpocet-radek .odpocet-cislo {
     line-height: 1;
+    white-space: nowrap;
     text-shadow: 0.064em 0.022em 0 var(--color-hot);
   }
   .odpocet-popisek {
@@ -234,11 +241,11 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
-  /* kvítek na výšku uprostřed čísla: (velikost čísla − velikost kvítku) / 2 */
+  /* kvítek na výšku uprostřed čísla: (1 em − 0,26 em) / 2 */
   .odpocet-kvet {
-    width: clamp(0.8rem, 2.6vw, 1.7rem);
+    width: 0.26em;
     flex-shrink: 0;
-    margin-top: clamp(1rem, 3.7vw, 2.4rem);
+    margin-top: 0.37em;
   }
   /* políčka stejné šířky pro číslice hodin, minut a sekund (Anton nemá tabulkové číslice) */
   .odpocet [data-k] .c {

@@ -19,17 +19,19 @@ const jednotky = [
 {
   rada ? (
     <div class="odpocet odpocet-rada" data-cil={AKCE.zacatek} aria-label={`Odpočet do ${AKCE.datum}`} role="timer">
-      {jednotky.map(([k, n], i) => (
-        <Fragment>
-          {i > 0 && <Kvet class="odpocet-kvet" />}
-          <div class="odpocet-polozka">
-            <span class="display odpocet-cislo" data-k={k}>
-              –
-            </span>
-            <span class="odpocet-popisek">{n}</span>
-          </div>
-        </Fragment>
-      ))}
+      <div class="odpocet-radek">
+        {jednotky.map(([k, n], i) => (
+          <Fragment>
+            {i > 0 && <Kvet class="odpocet-kvet" />}
+            <div class="odpocet-polozka">
+              <span class="display odpocet-cislo" data-k={k}>
+                –
+              </span>
+              <span class="odpocet-popisek">{n}</span>
+            </div>
+          </Fragment>
+        ))}
+      </div>
     </div>
   ) : (
     <div class="odpocet w-full grid grid-cols-4 gap-2 sm:gap-3 max-w-[22rem] sm:max-w-[24rem]" data-cil={AKCE.zacatek} aria-label={`Odpočet do ${AKCE.datum}`} role="timer">
