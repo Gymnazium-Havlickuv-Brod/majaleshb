@@ -180,35 +180,20 @@
 }
 
 /* ===== Styl plakátu (zkušební větev design/plakat) =====
-   Jako na plakátu „Majáles má nový web!“: velké nápisy s tvrdým sytě růžovým stínem, zrnitá modrá,
-   vlnité růžové pruhy kolem modrých panelů a mezi sekcemi, vlnovka pod nadpisy sekcí. */
+   Jako na plakátu „Majáles má nový web!“: hlavní nápis v úvodu s tvrdým sytě růžovým stínem, zrnitá modrá,
+   pod modrým panelem slunce z vlnitých kulatých paprsků, vlnovka pod nadpisy sekcí. */
 @layer components {
-  .display {
-    text-shadow: 0.055em 0.055em 0 var(--color-hot);
+  /* stín jen pod úplně hlavním nápisem MAJÁLES v úvodu */
+  #hero-nadpis span {
+    text-shadow: 0.035em 0.06em 0 var(--color-hot);
   }
   /* zrno přes modrou (jako tisk na plakátu) */
   .na-modre {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='z'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23z)'/%3E%3C/svg%3E");
   }
-  /* vlnité pruhy: světle a sytě růžová */
+  /* slunce: vlnité kulaté paprsky ze středu, světle a sytě růžová */
   .vlny {
-    background-color: var(--color-ruzova);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 30 Q15 15 30 30 T60 30 T90 30 T120 30 V60 Q105 75 90 60 T60 60 T30 60 T0 60 Z' fill='%23ff4fa3'/%3E%3C/svg%3E");
-    background-size: 120px 60px;
-  }
-  /* místo rovné linky mezi bílými sekcemi pás vlnitých pruhů */
-  .predel {
-    border-top: 0;
-    position: relative;
-  }
-  .predel::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 2.5rem;
-    background-color: var(--color-ruzova);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 30 Q15 15 30 30 T60 30 T90 30 T120 30 V60 Q105 75 90 60 T60 60 T30 60 T0 60 Z' fill='%23ff4fa3'/%3E%3C/svg%3E");
-    background-size: 60px 30px;
+    background: var(--color-ruzova) url('/vzory/slunce.svg') center / cover no-repeat;
   }
   /* vlnovka pod nadpisy sekcí */
   h2.display::after {
