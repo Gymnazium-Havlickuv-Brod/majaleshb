@@ -333,12 +333,20 @@ function stit(w, h, gh, typ) {
 const FASADY = ['#F3E3A8', '#F6B8C8', '#BFE0C2', '#F0C9A0', '#CFD8F7', '#F4EFE6', '#E8D38A', '#F2A9C4', '#D9C7F2'];
 const OKNA = ['#FFD08A', '#FFC2E2', '#FFE2B0', '#FFD08A'];
 
+const MARKYZY = [
+  [B.hot, B.mlecna],
+  [B.modra, B.mlecna],
+  [B.ruzova, B.hot],
+];
+
 function dum(st, sv, rnd, w, opts = {}) {
   const h = opts.h ?? 5.6 + rnd() * 2.6;
   const gh = opts.gh ?? 2 + rnd() * 1.6;
   const typ = opts.typ ?? Math.floor(rnd() * 4);
   const barva = mix(FASADY[Math.floor(rnd() * FASADY.length)], B.modra, 0.3);
+  const svetla = barva.clone().lerp(C(B.mlecna), 0.4); // římsy, šambrány a pilastry o tón světlejší než fasáda
   const strecha = mix('#7a3b4e', B.pulnoc, 0.45);
+  const ram = C('#262c7c'); // příčle oken
   const hl = 6;
   const g = new ExtrudeGeometry(stit(w - 0.08, h, gh, typ), { depth: 0.5, bevelEnabled: false, curveSegments: 5 });
   st.pridej(g, barva, M(0, 0, -0.5));
@@ -351,22 +359,50 @@ function dum(st, sv, rnd, w, opts = {}) {
   tr.closePath();
   st.pridej(new ExtrudeGeometry(tr, { depth: w - 0.08, bevelEnabled: false }), strecha, M(-(w - 0.08) / 2, h, -0.5, Math.PI / 2));
   st.kvadr(w + 0.06, 0.16, 0.2, 0, h, 0.02, mix(B.mlecna, B.modra, 0.25));
-  // okna
+  // nárožní pilastry, sokl a komín
+  for (const s of [-1, 1]) st.kvadr(0.26, h, 0.12, s * (w / 2 - 0.2), h / 2, 0.04, svetla);
+  st.kvadr(w - 0.1, 0.5, 0.1, 0, 0.25, 0.03, barva.clone().multiplyScalar(0.7));
+  if (rnd() < 0.8) st.kvadr(0.42, gh * 0.75 + 0.6, 0.42, (rnd() - 0.5) * (w - 1.4), h + gh * 0.42, -2.6, mix('#8a4a52', B.pulnoc, 0.35));
+  // ozdoba na vrcholu štítu
+  if (typ !== 3) st.pridej(new ConeGeometry(0.11, 0.55, 6), svetla, M(0, h + gh + 0.27, -0.25));
+  // okna: šambrána (parapet + nadokenní římsa), kříž příčlí, tu a tam truhlík s květinami
   const pater = Math.max(2, Math.round(h / 2.7));
   const sloupcu = Math.max(2, Math.floor(w / 1.55));
+  const dy = (h - 1.6) / pater;
   for (let p = 0; p < pater; p++) {
-    const y = 1.5 + (p * (h - 1.6)) / pater;
+    const y = 1.5 + p * dy;
+    if (p < pater - 1) st.kvadr(w - 0.12, 0.1, 0.16, 0, y + dy / 2 + 0.04, 0.07, svetla); // kordonová římsa mezi patry
     for (let s = 0; s < sloupcu; s++) {
       const x = ((s + 0.5) / sloupcu - 0.5) * (w - 0.9);
       if (p === 0 && rnd() < 0.55) {
-        if (s === 0) sv.pridej(new PlaneGeometry(w - 1.3, 1.5), C(B.teplo, 0.55 + rnd() * 0.3), M(0, 1.15, 0.03));
+        if (s === 0) {
+          sv.pridej(new PlaneGeometry(w - 1.3, 1.5), C(B.teplo, 0.55 + rnd() * 0.3), M(0, 1.15, 0.03));
+          // pruhovaná markýza nad výlohou
+          if (rnd() < 0.65) {
+            const [a, b] = MARKYZY[Math.floor(rnd() * MARKYZY.length)].map((c) => C(c, 0.85));
+            const segmentu = Math.max(2, Math.round((w - 1.1) / 0.42));
+            st.pridej(
+              new BoxGeometry(w - 1.1, 0.05, 1.05, segmentu, 1, 1),
+              (lx) => (Math.floor((lx + 20) / 0.42) % 2 ? a : b),
+              new Matrix4().makeTranslation(0, 2.2, 0.46).multiply(new Matrix4().makeRotationX(0.34)),
+            );
+          }
+        }
         continue;
       }
       const sviti = rnd() < 0.5;
       sv.pridej(new PlaneGeometry(0.52, 0.86), sviti ? C(OKNA[Math.floor(rnd() * OKNA.length)], 0.75 + rnd() * 0.25) : C('#1b2176'), M(x, y, 0.03));
+      sv.pridej(new PlaneGeometry(0.045, 0.86), ram, M(x, y, 0.08));
+      sv.pridej(new PlaneGeometry(0.52, 0.045), ram, M(x, y + 0.16, 0.08));
+      st.kvadr(0.72, 0.07, 0.18, x, y - 0.47, 0.09, svetla);
+      st.kvadr(0.66, 0.11, 0.1, x, y + 0.5, 0.06, svetla);
+      if (rnd() < 0.2) {
+        st.kvadr(0.6, 0.14, 0.18, x, y - 0.4, 0.2, C(B.hot, 0.72));
+        for (let k = 0; k < 4; k++) st.kvadr(0.11, 0.11, 0.11, x - 0.22 + k * 0.147, y - 0.29, 0.22, k % 2 ? C(B.ruzova) : C(B.mlecna));
+      }
     }
   }
-  if (typ !== 3) sv.pridej(new PlaneGeometry(0.46, 0.7), rnd() < 0.4 ? C(B.teplo, 0.8) : C('#1b2176'), M(0, h + gh * 0.32, 0.03));
+  if (typ !== 3) sv.pridej(typ === 2 ? new CircleGeometry(0.32, 16) : new PlaneGeometry(0.46, 0.7), rnd() < 0.4 ? C(B.teplo, 0.8) : C('#1b2176'), M(0, h + gh * 0.32, 0.03));
 }
 
 function rada(st, sv, rnd, x0, z0, dx, dz, ry, delka) {
@@ -398,23 +434,60 @@ function radnice(st, sv) {
   st.kvadr(w + 0.2, 0.22, 0.3, 0, 3.4, 0.05, mix(B.mlecna, B.modra, 0.2));
   sv.pridej(new CircleGeometry(1.08, 24), C(B.pulnoc), M(0, h + 2.55, 0.37));
   sv.pridej(new CircleGeometry(0.9, 24), C(B.mlecna, 0.95), M(0, h + 2.55, 0.39));
+  // hodinové značky po obvodu ciferníku (čtvrthodiny delší)
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU;
+    const dl = i % 3 ? 0.11 : 0.2;
+    sv.pridej(new PlaneGeometry(i % 3 ? 0.04 : 0.07, dl), C(B.pulnoc), new Matrix4().makeTranslation(0, h + 2.55, 0.4).multiply(new Matrix4().makeRotationZ(a)).multiply(new Matrix4().makeTranslation(0, 0.8 - dl / 2, 0)));
+  }
   sv.pridej(new PlaneGeometry(0.1, 0.72), C(B.pulnoc), new Matrix4().makeTranslation(0.13, h + 2.82, 0.41).multiply(new Matrix4().makeRotationZ(-0.45)));
   sv.pridej(new PlaneGeometry(0.13, 0.48), C(B.pulnoc), new Matrix4().makeTranslation(-0.2, h + 2.62, 0.41).multiply(new Matrix4().makeRotationZ(1.25)));
-  // okna
+  sv.pridej(new CircleGeometry(0.07, 10), C(B.hot), M(0, h + 2.55, 0.42));
+  // okna se šambránou
+  const sv2 = mix(B.mlecna, B.modra, 0.15);
   for (let p = 0; p < 2; p++) {
     for (let i = 0; i < 12; i++) {
       const x = -w / 2 + 1.2 + (i * (w - 2.4)) / 11;
-      sv.pridej(new PlaneGeometry(0.62, p ? 1.5 : 1.2), (i * 7 + p * 3) % 5 < 2 ? C(B.teplo, 0.85) : C('#1b2176'), M(x, p ? 5.5 : 1.7, 0.42 * (Math.abs(x) < 4.1 ? 1 : 0.1)));
+      const z = 0.42 * (Math.abs(x) < 4.1 ? 1 : 0.1);
+      const vy = p ? 1.5 : 1.2;
+      const y = p ? 5.5 : 1.7;
+      sv.pridej(new PlaneGeometry(0.62, vy), (i * 7 + p * 3) % 5 < 2 ? C(B.teplo, 0.85) : C('#1b2176'), M(x, y, z));
+      sv.pridej(new PlaneGeometry(0.05, vy), C('#262c7c'), M(x, y, z + 0.05));
+      st.kvadr(0.84, 0.08, 0.2, x, y - vy / 2 - 0.05, z + 0.08, sv2);
+      st.kvadr(0.78, 0.14, 0.12, x, y + vy / 2 + 0.1, z + 0.05, sv2);
     }
   }
   // věž
   const v = 6.4;
   st.kvadr(3.6, v, 3.6, 0, h + v / 2, -3.4, tm);
   st.kvadr(4.2, 0.3, 4.2, 0, h + v + 0.1, -3.4, kr);
+  // ochoz se zábradlím kolem věže
+  for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    for (let k = 0; k < 10; k++) {
+      const t = k / 10;
+      const [x1, z1] = [a * 2.0, b * 2.0];
+      const [x2, z2] = [-b * 2.0, a * 2.0];
+      st.kvadr(0.06, 0.42, 0.06, x1 + (x2 - x1) * t, h + v + 0.46, -3.4 + z1 + (z2 - z1) * t, kr);
+    }
+  }
+  for (const s of [-1, 1]) {
+    st.kvadr(4.1, 0.07, 0.07, 0, h + v + 0.68, -3.4 + s * 2.0, kr);
+    st.kvadr(0.07, 0.07, 4.1, s * 2.0, h + v + 0.68, -3.4, kr);
+  }
   st.kvadr(2.9, 2.4, 2.9, 0, h + v + 1.4, -3.4, tm);
   for (const x of [-0.6, 0.6]) sv.pridej(new PlaneGeometry(0.5, 1.3), C(B.teplo, 0.7), M(x, h + v + 1.4, -1.93));
+  for (const s of [-1, 1]) for (const z of [-0.6, 0.6]) sv.pridej(new PlaneGeometry(0.5, 1.3), C(B.teplo, 0.55), new Matrix4().makeTranslation(s * 1.47, h + v + 1.4, -3.4 + z).multiply(new Matrix4().makeRotationY((s * Math.PI) / 2)));
   st.pridej(new ConeGeometry(2.7, 4, 4), tm.clone().multiplyScalar(0.8), M(0, h + v + 4.6, -3.4, Math.PI / 4));
   st.pridej(new ConeGeometry(0.16, 2, 6), kr, M(0, h + v + 7.2, -3.4));
+  st.pridej(new IcosahedronGeometry(0.2, 1), C('#e7c878'), M(0, h + v + 6.9, -3.4));
+  // praporek na špici
+  const pr = new Shape();
+  pr.moveTo(0, 0);
+  pr.lineTo(1.7, 0.32);
+  pr.lineTo(0, 0.68);
+  pr.closePath();
+  st.kvadr(0.04, 1.2, 0.04, 0, h + v + 8.6, -3.4, kr);
+  st.pridej(new ExtrudeGeometry(pr, { depth: 0.03, bevelEnabled: false }), C(B.hot), M(0.03, h + v + 8.45, -3.4));
 }
 
 function stanek(st, sv, rnd, typ, barvy) {
@@ -585,6 +658,8 @@ export async function init(root) {
   sv.rodic = st;
   const zarovky = []; // [x,y,z, barva]
   const kola = []; // světelná kolečka: {p, s, c, k:'z'(zem)|'b'(billboard), f?}
+  const MAJKA = { x: -16.2, z: -3.6, h: 12.5, venec: 9.6 }; // májka vlevo za pódiem
+  const FOH = { x: 3.6, z: 15.5 }; // zvukařský stan v publiku
 
   // domy: zadní řada vedle radnice a obě boční řady
   const ZZ = -13.5;
@@ -593,6 +668,23 @@ export async function init(root) {
   rada(st, sv, rnd, 10.6, ZZ, 1, 0, 0, 44);
   rada(st, sv, rnd, -31, ZZ + 3, 0, 1, Math.PI / 2, 70);
   rada(st, sv, rnd, 31, ZZ + 3, 0, 1, -Math.PI / 2, 70);
+  // slavnostní žárovky po hlavní římse radnice a po stupních jejího štítu
+  {
+    const hR = 8;
+    const linka = (body, krok) => {
+      for (let i = 0; i < body.length - 1; i++) {
+        const [x1, y1] = body[i];
+        const [x2, y2] = body[i + 1];
+        const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / krok));
+        for (let k = 0; k < n; k++) zarovky.push([x1 + ((x2 - x1) * k) / n, y1 + ((y2 - y1) * k) / n, ZZ + 0.5]);
+      }
+    };
+    for (const s of [-1, 1]) linka([[s * 10.4, hR + 0.32], [s * 4.25, hR + 0.32]], 0.5);
+    const a = 4.1;
+    const gh = 5;
+    const stupne = [[a, hR], [a * 0.74, hR], [a * 0.74, hR + gh * 0.36], [a * 0.46, hR + gh * 0.36], [a * 0.46, hR + gh * 0.7], [a * 0.2, hR + gh * 0.7], [a * 0.2, hR + gh]];
+    linka([...stupne, ...stupne.slice().reverse().map(([x, y]) => [-x, y])], 0.42);
+  }
 
   // pódium
   const drevo = C('#9a6a4c');
@@ -617,22 +709,77 @@ export async function init(root) {
   st.kvadr(10, 4.9, 0.2, 0, PY + 2.6, -5.9, cerna);
   // truss + světla
   const FIX = [];
+  const kov = C('#b4b9df');
   for (const [y, z] of [[7.1, 1.3]]) {
-    st.kvadr(12.4, 0.12, 0.12, 0, y, z, C('#9aa0c8'));
-    st.kvadr(12.4, 0.12, 0.12, 0, y + 0.32, z, C('#9aa0c8'));
-    for (let x = -6; x <= 6; x += 0.8) st.kvadr(0.06, 0.34, 0.06, x, y + 0.16, z, C('#9aa0c8'));
+    // příhradový nosník: horní a dolní pásy vpředu i vzadu, svislice a diagonály
+    for (const dz of [0, -0.34]) {
+      st.kvadr(13.8, 0.1, 0.1, 0, y, z + dz, kov);
+      st.kvadr(13.8, 0.1, 0.1, 0, y + 0.32, z + dz, kov);
+    }
+    for (let x = -6.8; x <= 6.81; x += 0.8) {
+      st.kvadr(0.05, 0.34, 0.05, x, y + 0.16, z, kov);
+      st.kvadr(0.05, 0.05, 0.34, x, y, z - 0.17, kov);
+      if (x < 6.7) st.pridej(new BoxGeometry(0.035, 0.86, 0.035), kov, new Matrix4().makeTranslation(x + 0.4, y + 0.16, z).multiply(new Matrix4().makeRotationZ(1.19)));
+    }
+  }
+  // dvě příhradové věže, na kterých nosník visí
+  for (const cx of [-6.95, 6.95]) {
+    const cz = 1.13;
+    st.kvadr(0.9, 0.06, 0.9, cx, 0.03, cz, cerna);
+    for (const [dx, dz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) st.kvadr(0.05, 7.45, 0.05, cx + dx, 3.72, cz + dz, kov);
+    for (let y = 0.4; y < 7.3; y += 0.5) {
+      st.kvadr(0.4, 0.035, 0.035, cx, y, cz - 0.2, kov);
+      st.kvadr(0.4, 0.035, 0.035, cx, y, cz + 0.2, kov);
+      st.kvadr(0.035, 0.035, 0.4, cx - 0.2, y, cz, kov);
+      st.kvadr(0.035, 0.035, 0.4, cx + 0.2, y, cz, kov);
+      if (y < 6.9) {
+        st.pridej(new BoxGeometry(0.03, 0.64, 0.03), kov, new Matrix4().makeTranslation(cx, y + 0.25, cz + 0.2).multiply(new Matrix4().makeRotationZ(0.67)));
+        st.pridej(new BoxGeometry(0.03, 0.64, 0.03), kov, new Matrix4().makeTranslation(cx + (cx < 0 ? 0.2 : -0.2), y + 0.25, cz).multiply(new Matrix4().makeRotationX(0.67)));
+      }
+    }
+  }
+  // zavěšené reprosoustavy (line array) vedle pódia, spodní boxy víc skloněné k publiku
+  for (const s of [-1, 1]) {
+    const x = s * 8.25;
+    st.kvadr(0.04, 0.9, 0.04, x - 0.35, 7.45, 0.9, kov);
+    st.kvadr(0.04, 0.9, 0.04, x + 0.35, 7.45, 0.9, kov);
+    st.kvadr(1.15, 0.12, 0.85, x, 7.02, 0.9, cerna);
+    for (let k = 0; k < 7; k++) {
+      const m = new Matrix4().makeTranslation(x, 6.72 - k * 0.47 - k * k * 0.006, 0.9 + k * k * 0.012).multiply(new Matrix4().makeRotationX(k * 0.055));
+      st.pridej(new BoxGeometry(1.1, 0.44, 0.8), cerna, m);
+      st.pridej(new BoxGeometry(1.0, 0.3, 0.02), C('#2a3078'), m.clone().multiply(new Matrix4().makeTranslation(0, 0, 0.41)));
+    }
+  }
+  // zábrana před pódiem (koridor pro ochranku)
+  {
+    const zx = 1.85;
+    st.kvadr(13, 0.08, 0.08, 0, 1.12, zx, C('#c9cdea'));
+    st.kvadr(13, 0.82, 0.03, 0, 0.62, zx, C('#262b74'));
+    for (let x = -6.5; x <= 6.51; x += 1) {
+      st.kvadr(0.07, 1.16, 0.07, x, 0.58, zx, C('#c9cdea'));
+      st.kvadr(0.08, 0.06, 0.7, x, 0.03, zx - 0.3, C('#c9cdea'));
+    }
   }
   for (let i = 0; i < 6; i++) {
     const x = -5 + i * 2;
     st.kvadr(0.36, 0.42, 0.36, x, 6.82, 1.3, cerna);
     FIX.push(new Vector3(x, 6.65, 1.34));
   }
+  // laserové hlavy mezi světly
+  for (const x of [-4, 4]) {
+    st.kvadr(0.34, 0.24, 0.3, x, 6.86, 1.3, cerna);
+    sv.pridej(new CircleGeometry(0.05, 8), C(B.hot), M(x, 6.82, 1.46));
+  }
   // reproduktory
   for (const x of [-5.45, 5.45]) {
     st.kvadr(1.2, 2.5, 1.0, x, PY + 1.32, -0.75, cerna);
     for (const y of [0.7, 1.9]) sv.pridej(new CircleGeometry(0.4, 12), C('#23286e'), M(x, PY + y, -0.24));
   }
-  for (const x of [-7.6, 7.6]) st.kvadr(1.5, 1.3, 1.3, x, 0.65, 0.4, cerna);
+  for (const x of [-7.95, 7.95]) {
+    st.kvadr(1.5, 1.3, 1.3, x, 0.65, 0.4, cerna);
+    for (const y of [0.4, 0.95]) sv.pridej(new CircleGeometry(0.22, 12), C('#23286e'), M(x - 0.36, y, 1.06));
+    for (const y of [0.4, 0.95]) sv.pridej(new CircleGeometry(0.22, 12), C('#23286e'), M(x + 0.36, y, 1.06));
+  }
   // bicí, klávesy, stojan na mikrofon, odposlechy
   const RISER = 0.3;
   st.kvadr(3.2, RISER, 2.4, 0, PY + RISER / 2 + 0.07, -4.2, cerna);
@@ -730,18 +877,61 @@ export async function init(root) {
       st.pridej(new ConeGeometry(0.4, 1.2, 6), kamen, M(0, 2.6, 0));
     });
     stiny.push([11.5, 25.5, 7, 0.4]);
+    // stromy: koruna ze tří chomáčů v trochu jiných odstínech, kolem kmene lavička
     const zelen = mix('#1f6a5e', B.pulnoc, 0.35);
     for (const [x, z, s] of [[-22, 4, 1], [22, 9, 1.1], [-23, 20, 1.15], [23, 24, 0.95], [-21.5, 34, 1], [21.5, 37, 1.1], [-25, -9, 0.9], [25, -9, 0.9]]) {
-      st.pridej(new CylinderGeometry(0.13, 0.17, 2.2, 5), drevoT, M(x, 1.1, z));
-      st.pridej(new IcosahedronGeometry(1.35 * s, 0), zelen, M(x, 3.1, z, rnd() * 3, 1, 1.25, 1));
+      st.pridej(new CylinderGeometry(0.13, 0.19, 2.4, 6), drevoT, M(x, 1.2, z));
+      for (let k = 0; k < 3; k++) {
+        const a = k * 2.1 + rnd();
+        st.pridej(new IcosahedronGeometry((0.95 + rnd() * 0.25) * s, 1), zelen.clone().multiplyScalar(0.82 + k * 0.13), M(x + Math.cos(a) * 0.55 * s, (2.85 + (k === 0 ? 0.75 : 0)) * (0.9 + s * 0.1), z + Math.sin(a) * 0.55 * s, rnd() * 3, 1, 1.12, 1));
+      }
+      st.kvadr(1.7, 0.08, 0.5, x + (x < 0 ? 0.9 : -0.9), 0.48, z, drevo);
+      st.kvadr(1.7, 0.4, 0.06, x + (x < 0 ? 0.9 : -0.9), 0.72, z - 0.25, drevo);
+      for (const dx of [-0.7, 0.7]) st.kvadr(0.08, 0.46, 0.45, x + (x < 0 ? 0.9 : -0.9) + dx, 0.23, z, cerna);
       stiny.push([x, z, 4, 0.4]);
     }
-    for (const [x, z] of [[-24.5, 12], [24.5, 16], [-24.5, 28], [24.5, 31]]) {
+    // lampy: sloup, rameno a lucerna se stříškou
+    for (const [x, z] of [[-24.5, 12], [24.5, 16], [-24.5, 28], [24.5, 31], [-17, -10.5], [17, -10.5]]) {
       st.kvadr(0.12, 4.2, 0.12, x, 2.1, z, cerna);
-      sv.pridej(new IcosahedronGeometry(0.26, 0), C(B.mlecna), M(x, 4.35, z));
+      st.pridej(new CylinderGeometry(0.16, 0.22, 0.5, 8), cerna, M(x, 0.25, z));
+      st.kvadr(0.34, 0.06, 0.34, x, 4.12, z, cerna);
+      for (const [dx, dz] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) st.kvadr(0.03, 0.42, 0.03, x + dx, 4.35, z + dz, cerna);
+      st.pridej(new ConeGeometry(0.3, 0.32, 4), cerna, M(x, 4.72, z, Math.PI / 4));
+      sv.pridej(new IcosahedronGeometry(0.2, 1), C(B.mlecna), M(x, 4.35, z));
       kola.push({ p: new Vector3(x, 0.05, z), s: 9, c: C('#ffd9b0', 0.2), k: 'z' });
       kola.push({ p: new Vector3(x, 4.35, z), s: 2.2, c: C('#ffe2c0', 0.5), k: 'b' });
     }
+    // májka: vysoký pruhovaný kmen, věnec a na vrcholu smrček; stuhy z věnce se vlní (dole v části „májka")
+    st.v(M(MAJKA.x, 0, MAJKA.z), () => {
+      const kmen = new CylinderGeometry(0.17, 0.26, MAJKA.h, 10, 40);
+      st.pridej(kmen, (lx, ly, lz) => (Math.floor(ly * 1.4 + ((Math.atan2(lz, lx) + TAU) % TAU) / (TAU / 2)) % 2 ? C(B.hot, 0.9) : C(B.mlecna, 0.95)), M(0, MAJKA.h / 2, 0));
+      st.pridej(new CylinderGeometry(0.5, 0.6, 0.4, 10), kamen, M(0, 0.2, 0));
+      for (let k = 0; k < 18; k++) {
+        const a = (k / 18) * TAU;
+        st.pridej(new IcosahedronGeometry(0.2, 0), k % 3 ? zelen.clone().multiplyScalar(1.15) : C(B.ruzova, 0.9), M(Math.cos(a) * 1.0, MAJKA.venec, Math.sin(a) * 1.0));
+      }
+      for (const [y, r, v] of [[0, 1.25, 1.6], [1.0, 0.95, 1.4], [1.9, 0.62, 1.2]]) st.pridej(new ConeGeometry(r, v, 9), zelen.clone().multiplyScalar(1.05), M(0, MAJKA.h + y + v / 2 - 0.3, 0));
+      st.pridej(new IcosahedronGeometry(0.16, 1), C(B.hot), M(0, MAJKA.h + 2.75, 0));
+    });
+    stiny.push([MAJKA.x, MAJKA.z, 3.5, 0.4]);
+    // zvukařský stan uprostřed publika: stůl s rozsvíceným pultem pod pruhovanou stříškou
+    st.v(M(FOH.x, 0, FOH.z, Math.PI), () => {
+      st.kvadr(2.6, 0.9, 0.9, 0, 0.45, 0, cerna);
+      st.pridej(new BoxGeometry(2.4, 0.05, 0.7), C('#1b2066'), new Matrix4().makeTranslation(0, 0.98, 0.05).multiply(new Matrix4().makeRotationX(-0.32)));
+      sv.pridej(new PlaneGeometry(2.2, 0.5), C('#7f8dff', 0.75), new Matrix4().makeTranslation(0, 1.02, 0.06).multiply(new Matrix4().makeRotationX(-Math.PI / 2 + 0.32)));
+      sv.pridej(new PlaneGeometry(0.7, 0.42), C(B.ruzova, 0.85), M(-0.6, 1.32, -0.25, Math.PI));
+      sv.pridej(new PlaneGeometry(0.7, 0.42), C('#7f8dff', 0.85), M(0.5, 1.32, -0.25, Math.PI));
+      st.kvadr(0.7, 0.45, 0.04, -0.6, 1.32, -0.23, cerna);
+      st.kvadr(0.7, 0.45, 0.04, 0.5, 1.32, -0.23, cerna);
+      for (const [dx, dz] of [[-1.6, -1.3], [1.6, -1.3], [-1.6, 1.3], [1.6, 1.3]]) st.kvadr(0.06, 2.6, 0.06, dx, 1.3, dz, kov);
+      st.pridej(new ConeGeometry(2.45, 0.9, 4, 1), (lx, ly, lz) => (Math.floor(((Math.atan2(lz, lx) + TAU) % TAU) / (TAU / 8)) % 2 ? C('#1d2470') : C('#2a3593')), M(0, 3.05, 0, Math.PI / 4));
+      for (const s of [-1, 1]) {
+        st.kvadr(3.5, 0.2, 0.04, 0, 2.52, s * 1.73, C(B.hot, 0.9));
+        st.kvadr(0.04, 0.2, 3.5, s * 1.73, 2.52, 0, C(B.hot, 0.9));
+      }
+    });
+    kola.push({ p: new Vector3(FOH.x, 1.3, FOH.z), s: 3, c: C('#7f8dff', 0.3), k: 'b' });
+    stiny.push([FOH.x, FOH.z, 5, 0.5]);
   }
 
   // rámy bočních bannerů (obrazovky u křídel pódia)
@@ -1004,20 +1194,23 @@ export async function init(root) {
   }
 
   // ----- publikum -----
-  const N = maly ? 230 : 460;
+  // postava = čtyři instancované kusy se stejnou maticí: nohy, tričko, hlava, vlasy (každý s vlastní barvou)
+  const N = maly ? 380 : 820;
   const lide = [];
+  const volno = (x, z) => !(Math.abs(x - FOH.x) < 2.3 && Math.abs(z - FOH.z) < 2.0);
   {
     let pokusy = 0;
-    while (lide.length < N && pokusy++ < N * 60) {
+    while (lide.length < N && pokusy++ < N * 90) {
       const u = rnd();
-      const z = 2.5 + Math.pow(u, 1.35) * 17;
+      const z = 2.5 + Math.pow(u, 1.3) * 17.5;
       const sirka = 6.2 + (z - 2.5) * 0.42;
       const x = (rnd() * 2 - 1) * sirka;
+      if (!volno(x, z)) continue;
       let ok = true;
       for (const p of lide) {
         const dx = p.x - x;
         const dz = p.z - z;
-        if (dx * dx + dz * dz < 0.36) {
+        if (dx * dx + dz * dz < 0.3) {
           ok = false;
           break;
         }
@@ -1035,17 +1228,41 @@ export async function init(root) {
       });
     }
   }
-  const telo = (() => {
-    const a = new CylinderGeometry(0.15, 0.23, 1.28, 6).toNonIndexed();
-    a.translate(0, 0.64, 0);
-    const b = new IcosahedronGeometry(0.165, 1);
-    b.translate(0, 1.47, 0);
-    const barvi = (g, k) => g.setAttribute('color', new BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(k), 3));
-    barvi(a, 1);
-    barvi(b, 0.5);
-    for (const g of [a, b]) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k);
-    return mergeGeometries([a, b]);
+  const nDav = lide.length; // lidé, kteří skáčou a mávají; za nimi zvukaři a fronty u stánků
+  for (const dx of [-0.55, 0.55]) lide.push({ x: FOH.x + dx, z: FOH.z + 0.8, s: 1, ry: 0, faze: rnd() * 0.2, amp: 0.03, pul: true, kyv: 0, klid: true });
+  for (const [x, z, ry] of mistaStanku) {
+    for (const [lx, lz] of [[-0.5, 2.6], [0.4, 3.3]]) {
+      if (rnd() < 0.35) continue;
+      lide.push({ x: x + Math.sin(ry) * lz + Math.cos(ry) * lx, z: z + Math.cos(ry) * lz - Math.sin(ry) * lx, s: 0.9 + rnd() * 0.2, ry: ry + Math.PI, faze: rnd() * 0.2, amp: 0.02, pul: true, kyv: 0, klid: true });
+    }
+  }
+  // děti na ramenou rodičů (ne úplně vpředu, ať nezakrývají pódium)
+  const deti = [];
+  for (let i = 0; i < nDav; i++) if (lide[i].z > 5 && rnd() < 0.028) deti.push(i);
+  const POCET = lide.length + deti.length;
+  const kusy = (() => {
+    const jen = (geo) => {
+      for (const k of Object.keys(geo.attributes)) if (!['position', 'normal'].includes(k)) geo.deleteAttribute(k);
+      return geo;
+    };
+    return {
+      nohy: jen(mergeGeometries([new BoxGeometry(0.13, 0.82, 0.15).translate(-0.085, 0.41, 0).toNonIndexed(), new BoxGeometry(0.13, 0.82, 0.15).translate(0.085, 0.41, 0).toNonIndexed()])),
+      tricko: jen(new CylinderGeometry(0.155, 0.21, 0.66, 7).translate(0, 1.12, 0)),
+      hlava: jen(new IcosahedronGeometry(0.15, 1).translate(0, 1.57, 0)),
+      vlasy: jen(new SphereGeometry(0.163, 10, 6, 0, TAU, 0, Math.PI * 0.52).translate(0, 1.585, -0.015)),
+    };
   })();
+  const davMesh = (geo) => {
+    const m = new InstancedMesh(geo, new MeshLambertMaterial(), POCET);
+    m.frustumCulled = false;
+    m.instanceMatrix.setUsage(DynamicDrawUsage);
+    scene.add(m);
+    return m;
+  };
+  const davTricka = davMesh(kusy.tricko);
+  const davNohy = davMesh(kusy.nohy);
+  const davHlavy = davMesh(kusy.hlava);
+  const davVlasy = davMesh(kusy.vlasy);
   const SATY = [
     [C('#20267e'), 5],
     [C('#2c3bd0'), 3],
@@ -1055,38 +1272,58 @@ export async function init(root) {
     [C(B.hot, 0.9), 1],
     [C(B.mlecna, 0.9), 1.2],
   ];
-  const vahy = SATY.reduce((a, [, w]) => a + w, 0);
-  const dav = new InstancedMesh(telo, new MeshLambertMaterial({ vertexColors: true }), lide.length);
-  dav.frustumCulled = false;
-  dav.instanceMatrix.setUsage(DynamicDrawUsage);
-  lide.forEach((p, i) => {
-    let r = rnd() * vahy;
-    let b = SATY[0][0];
-    for (const [c, w] of SATY) {
-      if ((r -= w) <= 0) {
-        b = c;
-        break;
-      }
-    }
-    dav.setColorAt(i, b);
-  });
-  scene.add(dav);
-  // zvednuté ruce a telefony jen u části lidí
-  const sRukama = lide.map((p, i) => i).filter(() => rnd() < 0.26);
+  const vyber = (seznam) => {
+    let r = rnd() * seznam.reduce((a, [, w]) => a + w, 0);
+    for (const [c, w] of seznam) if ((r -= w) <= 0) return c;
+    return seznam[0][0];
+  };
+  const KALHOTY = [[C('#1a1f6e'), 5], [C('#272e8f'), 3], [C('#10133f'), 4], [C('#3a3f8a'), 2], [C(B.mlecna, 0.7), 0.6]];
+  const PLET = [[C('#ffd9e6'), 3], [C('#f3c2d2'), 3], [C('#e6adbf'), 2], [C('#cf94a6'), 1]];
+  const VLASY = [[C('#1d1838'), 5], [C('#3b2a40'), 4], [C('#6b4a3e'), 3], [C('#e7c878'), 2], [C(B.hot), 0.5], [C(B.mlecna, 0.85), 0.4]];
+  for (let i = 0; i < POCET; i++) {
+    davTricka.setColorAt(i, vyber(SATY));
+    davNohy.setColorAt(i, vyber(KALHOTY));
+    davHlavy.setColorAt(i, vyber(PLET));
+    davVlasy.setColorAt(i, vyber(VLASY));
+  }
+  // zvednuté ruce a telefony jen u části lidí, děti mají ruce nahoře vždycky
+  const sRukama = lide.slice(0, nDav).map((p, i) => i).filter(() => rnd() < 0.26);
+  const sRukamaSet = new Set(sRukama);
   const sTelefonem = sRukama.filter(() => rnd() < 0.24);
   const ruceGeo = mergeGeometries([
     new BoxGeometry(0.075, 0.62, 0.075).applyMatrix4(new Matrix4().makeTranslation(-0.24, 1.5, 0).multiply(new Matrix4().makeRotationZ(0.28))),
     new BoxGeometry(0.075, 0.62, 0.075).applyMatrix4(new Matrix4().makeTranslation(0.24, 1.5, 0).multiply(new Matrix4().makeRotationZ(-0.28))),
   ]);
-  const ruce = new InstancedMesh(ruceGeo, new MeshLambertMaterial({ color: C(B.ruzova, 0.85) }), Math.max(1, sRukama.length));
+  const ruce = new InstancedMesh(ruceGeo, new MeshLambertMaterial({ color: C(B.ruzova, 0.85) }), Math.max(1, sRukama.length + deti.length));
   ruce.frustumCulled = false;
   ruce.instanceMatrix.setUsage(DynamicDrawUsage);
   const telGeo = new PlaneGeometry(0.11, 0.19).applyMatrix4(new Matrix4().makeTranslation(0.33, 1.86, 0.05));
   const telefony = new InstancedMesh(telGeo, new MeshBasicMaterial({ color: C(B.mlecna), side: DoubleSide, toneMapped: false }), Math.max(1, sTelefonem.length));
   telefony.frustumCulled = false;
   telefony.instanceMatrix.setUsage(DynamicDrawUsage);
-  scene.add(ruce, telefony);
-  const yLidi = new Float32Array(lide.length);
+  // jedna ruka mává ze strany na stranu
+  const sMavaji = lide.slice(0, nDav).map((p, i) => i).filter((i) => !sRukamaSet.has(i) && rnd() < 0.12);
+  const mavani = new InstancedMesh(new BoxGeometry(0.075, 0.6, 0.075).translate(0, 0.3, 0), new MeshLambertMaterial({ color: C(B.ruzova, 0.85) }), Math.max(1, sMavaji.length));
+  mavani.frustumCulled = false;
+  mavani.instanceMatrix.setUsage(DynamicDrawUsage);
+  // vlajky na tyčích v publiku
+  const sVlajkou = lide
+    .slice(0, nDav)
+    .map((p, i) => i)
+    .filter((i) => !sRukamaSet.has(i) && lide[i].z > 5 && rnd() < 0.025)
+    .slice(0, maly ? 8 : 18);
+  const tyce = new InstancedMesh(new BoxGeometry(0.03, 1.7, 0.03).translate(0, 0.85, 0), new MeshLambertMaterial({ color: C('#c9cdea') }), Math.max(1, sVlajkou.length));
+  const vlajky = new InstancedMesh(new PlaneGeometry(0.8, 0.5).translate(0.4, -0.25, 0), new MeshLambertMaterial({ side: DoubleSide }), Math.max(1, sVlajkou.length));
+  const BARVY_VLAJEK = [C(B.hot), C(B.ruzova), C(B.mlecna), C('#4a5cff')];
+  sVlajkou.forEach((_, k) => vlajky.setColorAt(k, BARVY_VLAJEK[k % BARVY_VLAJEK.length]));
+  for (const m of [mavani, tyce, vlajky]) {
+    m.frustumCulled = false;
+    m.instanceMatrix.setUsage(DynamicDrawUsage);
+  }
+  scene.add(ruce, telefony, mavani, tyce, vlajky);
+  const yLidi = new Float32Array(POCET);
+  const ditePoz = deti.map(() => ({ x: 0, z: 0, s: 1, ry: 0, kyv: 0 }));
+  const _m2 = new Matrix4();
   function zapis(arr, i, p, y, sy) {
     const c = Math.cos(p.ry) * p.s;
     const s = Math.sin(p.ry) * p.s;
@@ -1108,27 +1345,69 @@ export async function init(root) {
     arr[o + 14] = p.z;
     arr[o + 15] = 1;
   }
-  function hybejDavem(beat) {
-    const a = dav.instanceMatrix.array;
+  // matice postavy (bez náklonu) × posun do bodu na těle
+  function naTele(out, p, y, lx, ly, lz) {
+    out.compose(_v.set(p.x, y, p.z), _q.setFromAxisAngle(UP, p.ry), _s.set(p.s, p.s, p.s));
+    return out.multiply(_m2.makeTranslation(lx, ly, lz));
+  }
+  function hybejDavem(beat, t) {
+    const a = davTricka.instanceMatrix.array;
     for (let i = 0; i < lide.length; i++) {
       const p = lide[i];
       const b = (p.pul ? beat * 0.5 : beat) + p.faze;
       const up = 0.5 - 0.5 * Math.cos(TAU * b);
       const y = p.amp > 0.2 ? Math.pow(up, 1.6) * p.amp : up * p.amp;
       yLidi[i] = y;
-      p.kyv = Math.sin(b * Math.PI + i) * 0.12;
+      p.kyv = p.klid ? 0 : Math.sin(b * Math.PI + i) * 0.12;
       zapis(a, i, p, y, 1);
     }
-    dav.instanceMatrix.needsUpdate = true;
+    // dítě sedí rodiči na ramenou: nohy kolem krku, pohupuje se s ním
+    deti.forEach((ni, k) => {
+      const nos = lide[ni];
+      const d = ditePoz[k];
+      d.x = nos.x;
+      d.z = nos.z - 0.04;
+      d.s = nos.s * 0.6;
+      d.ry = nos.ry;
+      d.kyv = nos.kyv * 0.6;
+      const y = yLidi[ni] + 1.42 * nos.s - 0.62 * d.s;
+      yLidi[lide.length + k] = y;
+      zapis(a, lide.length + k, d, y, 1);
+    });
+    davTricka.instanceMatrix.needsUpdate = true;
+    for (const m of [davNohy, davHlavy, davVlasy]) {
+      m.instanceMatrix.array.set(a);
+      m.instanceMatrix.needsUpdate = true;
+    }
     const r = ruce.instanceMatrix.array;
     sRukama.forEach((i, k) => {
       const p = lide[i];
       zapis(r, k, p, yLidi[i] + 0.05 + 0.1 * (0.5 - 0.5 * Math.cos(TAU * (beat + p.faze))), 1);
     });
+    deti.forEach((ni, k) => zapis(r, sRukama.length + k, ditePoz[k], yLidi[lide.length + k] + 0.04 * (0.5 - 0.5 * Math.cos(TAU * beat)), 1));
+    ruce.count = sRukama.length + deti.length;
     ruce.instanceMatrix.needsUpdate = true;
     const tf = telefony.instanceMatrix.array;
     sTelefonem.forEach((i, k) => zapis(tf, k, lide[i], yLidi[i] + 0.12, 1));
     telefony.instanceMatrix.needsUpdate = true;
+    // mávání: rameno vpravo nahoře, ruka se kývá přes hlavu ve dvoudobém rytmu
+    sMavaji.forEach((i, k) => {
+      const p = lide[i];
+      const uhel = 0.45 + 0.6 * Math.sin(TAU * (beat * 0.5 + p.faze * 3));
+      naTele(_m, p, yLidi[i], 0.22, 1.38, 0).multiply(_m2.makeRotationZ(-uhel));
+      mavani.setMatrixAt(k, _m);
+    });
+    mavani.instanceMatrix.needsUpdate = true;
+    // vlajky: tyč v ruce se lehce kývá, látka vlaje kolem tyče
+    sVlajkou.forEach((i, k) => {
+      const p = lide[i];
+      naTele(_m, p, yLidi[i], 0.26, 1.18, 0.1).multiply(_m2.makeRotationZ(0.1 * Math.sin(TAU * beat * 0.5 + k)));
+      tyce.setMatrixAt(k, _m);
+      _m.multiply(_m2.makeTranslation(0, 1.7, 0)).multiply(_m2.makeRotationY(0.55 * Math.sin(t * q(2.3) + k * 1.7) + 0.2 * Math.sin(t * q(4.1) + k)));
+      vlajky.setMatrixAt(k, _m);
+    });
+    tyce.instanceMatrix.needsUpdate = true;
+    vlajky.instanceMatrix.needsUpdate = true;
   }
 
   // ----- stíny (falešné: tmavá měkká kolečka na dlažbě) -----
@@ -1205,6 +1484,343 @@ export async function init(root) {
   const barvyPaprsku = [C(B.hot), C('#7f8dff'), C(B.ruzova), C(B.ruzova), C('#7f8dff'), C(B.hot), C('#6f80ff'), C(B.hot), C(B.hot), C('#6f80ff')];
   for (let i = 0; i < NB; i++) paprsky.setColorAt(i, barvyPaprsku[i % barvyPaprsku.length].clone().multiplyScalar(i < FIX.length ? 1 : 1.7));
   scene.add(paprsky);
+
+  // ----- LED pás po přední hraně pódia (bliká s kopákem) -----
+  const ledPas = new Mesh(new BoxGeometry(12.6, 0.07, 0.03), new MeshBasicMaterial({ color: C(B.hot), toneMapped: false, fog: false }));
+  ledPas.position.set(0, PY - 0.12, 0.43);
+  scene.add(ledPas);
+  const barvaPasu = C(B.hot);
+  const bilaPasu = C(B.mlecna);
+  for (let i = 0; i < 6; i++) kola.push({ p: new Vector3(-5.5 + i * 2.2, PY + 0.25, 0.5), s: 1.3, c: (i % 2 ? C(B.ruzova) : C(B.hot)).multiplyScalar(0.55), k: 'b', puls: 1 });
+  // nízký opar u podlahy pódia
+  const oparNizky = [];
+  for (let i = 0; i < 5; i++) {
+    const k = { p: new Vector3(-6 + i * 3 + (rnd() - 0.5), PY + 0.5 + rnd() * 0.4, -1 + rnd() * 1.6), s: 4 + rnd() * 2, c: C(i % 2 ? B.ruzova : '#8f9cff', 0.05), k: 'b', x0: 0, f: rnd() * 6 };
+    k.x0 = k.p.x;
+    oparNizky.push(k);
+    kola.push(k);
+  }
+
+  // ----- cedule nad stánky -----
+  {
+    const NAZVY = ['PALAČINKY', 'LANGOŠE', 'HRANOLKY', 'LIMONÁDA', 'KÁVA', 'ZMRZLINA', 'BURGERY', 'MAJÁLES SHOP'];
+    const STYL = [
+      [B.hot, B.mlecna],
+      [B.mlecna, B.modra],
+      [B.modra, B.ruzova],
+      [B.ruzova, B.modra],
+    ];
+    const RH = 96;
+    const c = platno(512, RH * mistaStanku.length);
+    const x = c.getContext('2d');
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    const geos = [];
+    mistaStanku.forEach(([sx, sz, ry, typ], i) => {
+      const [pozadi, pismo] = STYL[i % STYL.length];
+      x.fillStyle = pozadi;
+      x.beginPath();
+      x.roundRect(4, i * RH + 6, 504, RH - 12, 18);
+      x.fill();
+      x.strokeStyle = pismo;
+      x.lineWidth = 4;
+      x.stroke();
+      x.fillStyle = pismo;
+      const t = NAZVY[i % NAZVY.length];
+      pasuj(x, t, ANTON, 450, 62);
+      x.fillText(t, 256, i * RH + RH / 2 + 3);
+      const [w, h, ly, lz] = typ === 1 ? [2.4, 0.46, 2.58, 1.8] : [2.2, 0.42, 1.76, 2.5];
+      const g = new PlaneGeometry(w, h);
+      const uv = g.attributes.uv;
+      const n = mistaStanku.length;
+      for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (i + 1) / n + uv.getY(k) / n);
+      g.applyMatrix4(M(sx, 0, sz, ry).multiply(new Matrix4().makeTranslation(0, ly, lz)));
+      geos.push(g);
+    });
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = 4;
+    scene.add(new Mesh(mergeGeometries(geos), new MeshBasicMaterial({ map: tex, toneMapped: false })));
+  }
+
+  // ----- praporky přes náměstí -----
+  const provazky = [];
+  provazky.push({ a: [-8.1, 7.6, 2.8], b: [8.1, 7.6, 2.8], prohyb: 0.35 }); // přední hrana střechy pódia
+  for (const [x, , z] of sloupy) provazky.push({ a: [Math.sign(x) * 30.25, 7.6, z + 1.5], b: [x, 4.55, z], prohyb: 1.1 }); // od domů ke sloupům se žárovkami
+  for (const s of [-1, 1]) {
+    provazky.push({ a: [s * 10.6, 8.6, -12.9], b: [s * 8.1, 8.0, -7.4], prohyb: 0.4 }); // za pódiem k radnici
+    for (let z = -8; z < 33; z += 7) provazky.push({ a: [s * 30.2, 6.4, z], b: [s * 30.2, 6.4, z + 7], prohyb: 0.7 }); // girlandy po fasádách
+  }
+  const praporky = [];
+  for (const { a, b, prohyb } of provazky) {
+    const A = new Vector3(...a);
+    const Bv = new Vector3(...b);
+    const n = Math.max(2, Math.round(A.distanceTo(Bv) / 0.44));
+    const bod = (t) => new Vector3().lerpVectors(A, Bv, t).add(_v.set(0, -Math.sin(t * Math.PI) * prohyb, 0));
+    for (let k = 1; k < n; k++) {
+      const t = k / n;
+      const p = bod(t);
+      const X = bod(t + 0.01).sub(bod(t - 0.01)).normalize();
+      const Z = new Vector3().crossVectors(X, UP).normalize();
+      const Y = new Vector3().crossVectors(Z, X);
+      praporky.push(new Matrix4().makeBasis(X, Y, Z).setPosition(p));
+    }
+  }
+  const praporGeo = new BufferGeometry();
+  praporGeo.setAttribute('position', new BufferAttribute(new Float32Array([-0.16, 0, 0, 0.16, 0, 0, 0, -0.36, 0]), 3));
+  praporGeo.setAttribute('normal', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]), 3));
+  const prapory = new InstancedMesh(praporGeo, new MeshLambertMaterial({ side: DoubleSide }), praporky.length);
+  prapory.frustumCulled = false;
+  prapory.instanceMatrix.setUsage(DynamicDrawUsage);
+  const BARVY_PRAPORU = [C(B.hot), C(B.ruzova), C(B.mlecna), C('#6f80ff'), C(B.hot), C(B.mlecna)];
+  praporky.forEach((_, i) => prapory.setColorAt(i, BARVY_PRAPORU[i % BARVY_PRAPORU.length].clone().multiplyScalar(1.15)));
+  scene.add(prapory);
+  function hybejPraporky(t) {
+    for (let i = 0; i < praporky.length; i++) {
+      const th = 0.3 * Math.sin(t * q(1.9) + i * 0.45) + 0.12 * Math.sin(t * q(3.3) + i * 1.3);
+      prapory.setMatrixAt(i, _m.copy(praporky[i]).multiply(_m2.makeRotationX(th)));
+    }
+    prapory.instanceMatrix.needsUpdate = true;
+  }
+
+  // ----- stuhy z věnce májky -----
+  const NS = 14;
+  const stuhy = new InstancedMesh(new PlaneGeometry(0.14, 4.4).translate(0, -2.2, 0), new MeshLambertMaterial({ side: DoubleSide }), NS);
+  stuhy.frustumCulled = false;
+  stuhy.instanceMatrix.setUsage(DynamicDrawUsage);
+  const BARVY_STUH = [C(B.hot), C(B.mlecna), C(B.ruzova), C('#6f80ff')];
+  for (let k = 0; k < NS; k++) stuhy.setColorAt(k, BARVY_STUH[k % BARVY_STUH.length].clone().multiplyScalar(1.1));
+  scene.add(stuhy);
+  function hybejStuhami(t) {
+    for (let k = 0; k < NS; k++) {
+      const a = (k / NS) * TAU;
+      _m.makeTranslation(MAJKA.x + Math.cos(a) * 1.0, MAJKA.venec, MAJKA.z + Math.sin(a) * 1.0);
+      _m.multiply(_m2.makeRotationY(-a + Math.PI / 2));
+      _m.multiply(_m2.makeRotationX(0.16 + 0.1 * Math.sin(t * q(1.4) + k)));
+      _m.multiply(_m2.makeRotationZ(0.07 * Math.sin(t * q(1.1) + k * 2.1)));
+      stuhy.setMatrixAt(k, _m);
+    }
+    stuhy.instanceMatrix.needsUpdate = true;
+  }
+
+  // ----- lasery: dvě hlavy na trussu, vějíř paprsků do nebe, který ke konci slábne -----
+  // svítí jen ve druhé polovině dvou ze tří taktů po osmi dobách (smyčka má počet taktů dělitelný třemi)
+  const NL = maly ? 8 : 12;
+  const laserGeo = new CylinderGeometry(0.02, 0.02, 1, 5, 12, true).translate(0, 0.5, 0);
+  {
+    const pos = laserGeo.attributes.position;
+    const barvy = new Float32Array(pos.count * 3);
+    for (let k = 0; k < pos.count; k++) {
+      const f = Math.pow(1 - pos.getY(k), 2.2);
+      barvy[k * 3] = barvy[k * 3 + 1] = barvy[k * 3 + 2] = f;
+    }
+    laserGeo.setAttribute('color', new BufferAttribute(barvy, 3));
+  }
+  const lasery = new InstancedMesh(
+    laserGeo,
+    new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, blending: AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }),
+    NL,
+  );
+  lasery.frustumCulled = false;
+  lasery.renderOrder = 6;
+  lasery.instanceMatrix.setUsage(DynamicDrawUsage);
+  const BARVY_LASERU = [C(B.hot, 1.5), C(B.ruzova, 1.3), C('#8f9cff', 1.5)];
+  for (let i = 0; i < NL; i++) lasery.setColorAt(i, BARVY_LASERU[i % BARVY_LASERU.length]);
+  scene.add(lasery);
+  const HLAVY = [new Vector3(-4, 6.8, 1.42), new Vector3(4, 6.8, 1.42)];
+  const _dir = new Vector3();
+  function hybejLasery(beat) {
+    const takt = Math.floor(beat / 8);
+    const f8 = beat - takt * 8;
+    const tri = !SM || Math.round(SM / 4) % 3 === 0;
+    const vzor = tri ? ((takt % 3) + 3) % 3 : 1;
+    const zap = vzor !== 0 && f8 >= 4 ? Math.min(1, (f8 - 4) * 3) * Math.min(1, (8 - f8) * 3) : 0;
+    const naHlavu = NL / 2;
+    for (let i = 0; i < NL; i++) {
+      const h = i < naHlavu ? 0 : 1;
+      const j = i % naHlavu;
+      const s = j / Math.max(1, naHlavu - 1) - 0.5;
+      const yaw = (h ? 0.25 : -0.25) + s * 1.3 + 0.28 * Math.sin((TAU * beat) / 8 + h * Math.PI);
+      const e = 0.95 + 0.25 * Math.sin((TAU * beat) / 4 + j * 0.5 + h);
+      _dir.set(Math.sin(yaw) * Math.cos(e), Math.sin(e), Math.cos(yaw) * Math.cos(e));
+      _q.setFromUnitVectors(UP, _dir);
+      lasery.setMatrixAt(i, _m.compose(HLAVY[h], _q, _s.set(zap, 38 * zap + 0.001, zap)));
+    }
+    lasery.instanceMatrix.needsUpdate = true;
+  }
+
+  // ----- jiskrové fontány na kraji pódia (na začátku každých osmi dob) -----
+  const FONTANY = [-5.4, -1.8, 1.8, 5.4];
+  const NJF = maly ? 40 : 64;
+  const NJ = FONTANY.length * NJF;
+  const jiskry = new Float32Array(NJ * 3);
+  const jiskryC = new Float32Array(NJ * 3);
+  const jiskryD = [];
+  for (let i = 0; i < NJ; i++) jiskryD.push({ f: Math.floor(i / NJF), faze: (i % NJF) / NJF, vx: (rnd() - 0.5) * 1.3, vz: 0.25 + (rnd() - 0.5) * 0.9, vy: 5 + rnd() * 1.6 });
+  const jiskryG = new BufferGeometry();
+  jiskryG.setAttribute('position', new BufferAttribute(jiskry, 3).setUsage(DynamicDrawUsage));
+  jiskryG.setAttribute('color', new BufferAttribute(jiskryC, 3).setUsage(DynamicDrawUsage));
+  {
+    const m = new Points(jiskryG, new PointsMaterial({ map: texKolecko, size: 0.32, vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
+    m.frustumCulled = false;
+    m.renderOrder = 7;
+    scene.add(m);
+  }
+  function hybejJiskrami(t) {
+    const tau = ((t % 4) + 4) % 4; // osm dob = 4 s, smyčka je násobek 4 s
+    const OKNO = 1.3;
+    const PERIODA = 0.32;
+    const ZIVOT = 0.95;
+    for (let i = 0; i < NJ; i++) {
+      const d = jiskryD[i];
+      const o = d.faze * PERIODA;
+      const e = tau < o ? -1 : o + Math.floor((tau - o) / PERIODA) * PERIODA;
+      const vek = tau - e;
+      const ok = e >= 0 && e < OKNO && vek < ZIVOT;
+      const jas = ok ? Math.pow(1 - vek / ZIVOT, 1.2) * 2.4 : 0;
+      jiskry[i * 3] = FONTANY[d.f] + d.vx * vek;
+      jiskry[i * 3 + 1] = PY + 0.15 + (ok ? d.vy * vek - 4.9 * vek * vek : -10);
+      jiskry[i * 3 + 2] = 0.55 + d.vz * vek;
+      jiskryC[i * 3] = jas;
+      jiskryC[i * 3 + 1] = jas * 0.86;
+      jiskryC[i * 3 + 2] = jas * 0.92;
+    }
+    jiskryG.attributes.position.needsUpdate = true;
+    jiskryG.attributes.color.needsUpdate = true;
+  }
+
+  // ----- balónky přivázané u stánků -----
+  const balonky = [];
+  mistaStanku.forEach(([x, z, ry], i) => {
+    if (i % 2) return;
+    const roh = new Vector3(1.45, 2.2, 1.25).applyMatrix4(M(x, 0, z, ry));
+    for (let k = 0; k < 4; k++) balonky.push({ kotva: roh, dx: (rnd() - 0.5) * 0.7, dy: 0.9 + rnd() * 0.7, dz: (rnd() - 0.5) * 0.7, f: rnd() * 6 });
+  });
+  const balony = new InstancedMesh(new SphereGeometry(0.23, 12, 9), new MeshLambertMaterial(), Math.max(1, balonky.length));
+  const provazkyB = new InstancedMesh(new BoxGeometry(0.012, 1, 0.012).translate(0, 0.5, 0), new MeshBasicMaterial({ color: C(B.mlecna, 0.7) }), Math.max(1, balonky.length));
+  const BARVY_BALONU = [C(B.hot), C(B.ruzova), C(B.mlecna), C('#4a5cff')];
+  balonky.forEach((_, k) => balony.setColorAt(k, BARVY_BALONU[k % BARVY_BALONU.length]));
+  for (const m of [balony, provazkyB]) {
+    m.frustumCulled = false;
+    m.instanceMatrix.setUsage(DynamicDrawUsage);
+  }
+  scene.add(balony, provazkyB);
+  function hybejBalonky(t) {
+    balonky.forEach((b, k) => {
+      const p = _a.set(b.kotva.x + b.dx + Math.sin(t * q(0.9) + b.f) * 0.06, b.kotva.y + b.dy + Math.sin(t * q(1.3) + b.f * 1.3) * 0.06, b.kotva.z + b.dz);
+      balony.setMatrixAt(k, _m.compose(p, _q.identity(), _s.set(1, 1.18, 1)));
+      _b.subVectors(p, b.kotva);
+      const d = _b.length() - 0.26;
+      _q.setFromUnitVectors(UP, _b.normalize());
+      provazkyB.setMatrixAt(k, _m.compose(b.kotva, _q, _s.set(1, d, 1)));
+    });
+    balony.instanceMatrix.needsUpdate = true;
+    provazkyB.instanceMatrix.needsUpdate = true;
+  }
+
+  // ----- ohňostroj nad radnicí (dvě rány za osm dob, poloha a barva podle pořadí bloku) -----
+  const NO = maly ? 110 : 170; // jisker v jedné ráně
+  const SLOTU = 3; // současně viditelné rány (dvě z bloku + dohasínající z předchozího)
+  const ohen = new Float32Array(NO * SLOTU * 3);
+  const ohenC = new Float32Array(NO * SLOTU * 3);
+  const smery = [];
+  for (let i = 0; i < NO; i++) {
+    const u = rnd() * 2 - 1;
+    const a = rnd() * TAU;
+    const r = Math.sqrt(1 - u * u);
+    smery.push([r * Math.cos(a), u, r * Math.sin(a), 0.85 + rnd() * 0.3, rnd()]);
+  }
+  const ohenG = new BufferGeometry();
+  ohenG.setAttribute('position', new BufferAttribute(ohen, 3).setUsage(DynamicDrawUsage));
+  ohenG.setAttribute('color', new BufferAttribute(ohenC, 3).setUsage(DynamicDrawUsage));
+  {
+    const m = new Points(ohenG, new PointsMaterial({ map: texKolecko, size: 0.95, vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }));
+    m.frustumCulled = false;
+    m.renderOrder = -5;
+    scene.add(m);
+  }
+  const BARVY_OHNE = [C(B.hot), C(B.ruzova), C(B.mlecna), C('#8f9cff')];
+  const hash = (n) => {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  function hybejOhnostrojem(t) {
+    const bloku = SM ? Math.max(1, Math.round(SM / 4)) : 1e9;
+    const blok = Math.floor(t / 4);
+    const vBloku = t - blok * 4;
+    // [číslo rány, čas od výbuchu]
+    const rany = [
+      [((blok % bloku) + bloku) % bloku, vBloku - 0.5, 0],
+      [((blok % bloku) + bloku) % bloku, vBloku - 2.5, 1],
+      [(((blok - 1) % bloku) + bloku) % bloku, vBloku + 1.5, 1],
+    ];
+    const ZIVOT = 2.6;
+    rany.forEach(([b, vek, j], slot) => {
+      const id = b * 2 + j;
+      const cx = -36 + hash(id) * 40;
+      const cy = 16.5 + hash(id + 0.37) * 6;
+      const cz = -38 - hash(id + 0.71) * 12;
+      const barva = BARVY_OHNE[Math.floor(hash(id + 0.13) * BARVY_OHNE.length)];
+      const druha = BARVY_OHNE[Math.floor(hash(id + 0.29) * BARVY_OHNE.length)];
+      const ok = vek >= 0 && vek < ZIVOT;
+      const roz = ok ? (1 - Math.exp(-2.2 * vek)) / 2.2 : 0;
+      const zhasina = ok ? Math.pow(1 - vek / ZIVOT, 1.6) * Math.min(1, vek * 14) : 0;
+      for (let i = 0; i < NO; i++) {
+        const [dx, dy, dz, rychlost, f] = smery[i];
+        const o = (slot * NO + i) * 3;
+        const v = 9 * rychlost;
+        ohen[o] = cx + dx * v * roz;
+        ohen[o + 1] = cy + dy * v * roz - 1.1 * vek * vek;
+        ohen[o + 2] = cz + dz * v * roz;
+        const jiskra = 0.7 + 0.3 * Math.sin(vek * 40 + f * 30); // třpyt
+        const c = f < 0.5 ? barva : druha;
+        const k = zhasina * jiskra * 1.6;
+        ohenC[o] = c.r * k;
+        ohenC[o + 1] = c.g * k;
+        ohenC[o + 2] = c.b * k;
+      }
+    });
+    ohenG.attributes.position.needsUpdate = true;
+    ohenG.attributes.color.needsUpdate = true;
+  }
+
+  // ----- víc hvězd, které se třpytí, a měsíc -----
+  const NH = 420;
+  const hvezdy = new Float32Array(NH * 3);
+  const hvezdyC = new Float32Array(NH * 3);
+  const hvezdyD = [];
+  for (let i = 0; i < NH; i++) {
+    const a = rnd() * TAU;
+    const e = 0.2 + rnd() * 1.25;
+    hvezdy.set([Math.cos(a) * Math.cos(e) * 270, Math.sin(e) * 270, Math.sin(a) * Math.cos(e) * 270], i * 3);
+    hvezdyD.push({ w: 1.5 + rnd() * 3, f: rnd() * TAU, j: 0.4 + rnd() * 0.6 });
+  }
+  const hvezdyG = new BufferGeometry();
+  hvezdyG.setAttribute('position', new BufferAttribute(hvezdy, 3));
+  hvezdyG.setAttribute('color', new BufferAttribute(hvezdyC, 3).setUsage(DynamicDrawUsage));
+  {
+    const m = new Points(hvezdyG, new PointsMaterial({ size: 1.3, sizeAttenuation: false, vertexColors: true, fog: false, transparent: true, depthWrite: false }));
+    m.frustumCulled = false;
+    m.renderOrder = -9;
+    scene.add(m);
+  }
+  const barvaHvezd = C(B.mlecna);
+  function hybejHvezdami(t) {
+    for (let i = 0; i < NH; i++) {
+      const d = hvezdyD[i];
+      const k = d.j * (0.55 + 0.45 * Math.sin(t * q(d.w) + d.f));
+      hvezdyC[i * 3] = barvaHvezd.r * k;
+      hvezdyC[i * 3 + 1] = barvaHvezd.g * k;
+      hvezdyC[i * 3 + 2] = barvaHvezd.b * k;
+    }
+    hvezdyG.attributes.color.needsUpdate = true;
+  }
+  const MESIC = new Vector3(-28, 40, -200);
+  const mesic = new Mesh(new CircleGeometry(3.2, 40), new MeshBasicMaterial({ color: C(B.mlecna), fog: false, toneMapped: false }));
+  mesic.position.copy(MESIC);
+  mesic.renderOrder = -8;
+  scene.add(mesic);
+  kola.push({ p: MESIC.clone(), s: 22, c: C(B.ruzova, 0.2), k: 'b' });
 
   // ----- světelná kolečka: louže světla na zemi, opar, záře -----
   const dopady = FIX.map((_, i) => {
@@ -1347,10 +1963,19 @@ export async function init(root) {
     const puls = Math.exp(-f * 4.5); // kopák na každou dobu
     const blesk = Math.exp(-(beat % 8) * 3.2); // jemný záblesk jednou za dva takty
     hybejKamerou(t);
+    mesic.lookAt(camera.position);
     hybejKapelou(beat);
-    hybejDavem(beat);
+    hybejDavem(beat, t);
     hybejNapisem(t);
     hybejKonfetami(t);
+    hybejPraporky(t);
+    hybejStuhami(t);
+    hybejLasery(beat);
+    hybejJiskrami(t);
+    hybejBalonky(t);
+    hybejOhnostrojem(t);
+    hybejHvezdami(t);
+    ledPas.material.color.copy(barvaPasu).lerp(bilaPasu, 0.65 * puls);
     ukazSnimek(info.snimek ?? Math.floor(beat / 8) % Math.max(1, snimky.length)); // info.snimek = zámek pro ladění
 
     // paprsky z trussu do publika
@@ -1386,6 +2011,7 @@ export async function init(root) {
     uvnitr.intensity = 34 + 26 * puls;
     strobo.intensity = 260 * blesk;
     for (const k of opar) k.p.x = k.x0 + Math.sin(t * q(0.12) + k.f) * 2.2;
+    for (const k of oparNizky) k.p.x = k.x0 + Math.sin(t * q(0.18) + k.f) * 1.2;
     hybejKolecky(puls);
 
     renderer.render(scene, camera);
